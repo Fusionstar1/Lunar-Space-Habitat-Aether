@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BreadboardLab } from "@/components/BreadboardLab";
 import { DataTable } from "@/components/DataTable";
 import { PageIntro } from "@/components/PageIntro";
 import { StatusLabel } from "@/components/StatusLabel";
@@ -9,11 +10,16 @@ export const metadata: Metadata = { title: "Electronics" };
 export default function ElectronicsPage() {
   return (
     <>
-      <PageIntro title="Electronics">
+      <PageIntro title="Electronics" path="/electronics" scene="wide">
         <p>
           The model runs on one ESP32. The controller sits on a tray at the front of the board, and each sensor and actuator sits in the room it belongs to: the sensor in life support, the mist maker and pump in the airlock, the lights upstairs.
         </p>
       </PageIntro>
+
+      <h2>The bench</h2>
+      <p>This is how the parts connect on the breadboard, following our wiring sheet of October 27. Solid wires are in that sheet. Dashed wires are for parts we own but have not wired in yet.</p>
+      <BreadboardLab />
+      <p className="note">This drawing shows the plan. It is not a record of a tested build: which header powers the mist board and what its switch does still have to be confirmed on the bench.</p>
 
       <h2>Parts and where they go</h2>
       <DataTable

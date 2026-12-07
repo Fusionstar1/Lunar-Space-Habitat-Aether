@@ -85,7 +85,7 @@ export function HabitatExplorer() {
         stage.dispose();
         return;
       }
-      const selectedMarker = createRoomMarker(stage, 0x6ea8ff, 3);
+      const selectedMarker = createRoomMarker(stage, 0x62e3b3, 3);
       const hoverMarker = createRoomMarker(stage, 0xffffff, 3);
       stageRef.current = stage;
 

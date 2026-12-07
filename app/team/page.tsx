@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { GlowCard, Stagger, StaggerItem } from "@/components/motion";
 import { PageIntro } from "@/components/PageIntro";
 import { SITE, TEAM } from "@/content/site";
 
@@ -8,25 +9,45 @@ export const metadata: Metadata = { title: "Team" };
 export default function TeamPage() {
   return (
     <>
-      <PageIntro title="Team">
+      <PageIntro title="The team" accent="team" path="/team" scene="wide">
         <p>
           We are students at the {SITE.school}, competing in the NASA HUNCH {SITE.tracks}.
         </p>
       </PageIntro>
 
-      <ul className="people">
+      <Stagger className="crew">
         {TEAM.map((member) => (
-          <li key={member.email}>
-            <span className="name">{member.name}</span>
-            <span className="muted">{member.email}</span>
-          </li>
+          <StaggerItem key={member.email}>
+            <GlowCard className="crew-card">
+              <span className="crew-sigil" aria-hidden="true">
+                {member.name
+                  .split(" ")
+                  .map((part) => part[0])
+                  .join("")}
+              </span>
+              <span>
+                <span className="name">{member.name}</span>
+                <span className="crew-role">Aether crew</span>
+                <span className="muted">{member.email}</span>
+              </span>
+            </GlowCard>
+          </StaggerItem>
         ))}
-      </ul>
-      <p>
-        Instructor: {SITE.instructor}
-        <br />
-        School: {SITE.school}, {SITE.schoolCity}
-      </p>
+        <StaggerItem>
+          <GlowCard className="crew-card">
+            <span className="crew-sigil crew-sigil-guide" aria-hidden="true">
+              ✦
+            </span>
+            <span>
+              <span className="name">{SITE.instructor}</span>
+              <span className="crew-role">Instructor</span>
+              <span className="muted">
+                {SITE.school}, {SITE.schoolCity}
+              </span>
+            </span>
+          </GlowCard>
+        </StaggerItem>
+      </Stagger>
 
       <h2>Contact</h2>
       <p>Questions about the project, the model or the software? Email either of us at the addresses above.</p>

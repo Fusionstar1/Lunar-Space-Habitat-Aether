@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { DataTable } from "@/components/DataTable";
+import { GlowCard, Stagger, StaggerItem } from "@/components/motion";
 import { PageIntro } from "@/components/PageIntro";
-import { StatusLabel } from "@/components/StatusLabel";
+import { QuestTimeline } from "@/components/QuestTimeline";
 import { LESSONS, TIMELINE, WORK_SPLIT } from "@/content/timeline";
 
 export const metadata: Metadata = { title: "Timeline" };
@@ -9,11 +9,11 @@ export const metadata: Metadata = { title: "Timeline" };
 export default function TimelinePage() {
   return (
     <>
-      <PageIntro title="Timeline">
+      <PageIntro title="Timeline" path="/timeline" scene="low">
         <p>We ran an accelerated schedule through the fall so the rest of the year can go into version 2 of the model, the electronics and the AI agent.</p>
       </PageIntro>
 
-      <DataTable caption="Project timeline" columns={["When", "What", "Status"]} rows={TIMELINE.map((t) => [t.when, t.what, <StatusLabel key="s" status={t.status} />])} />
+      <QuestTimeline rows={TIMELINE} />
 
       <h2>How the work is split</h2>
       <ul>
@@ -23,11 +23,16 @@ export default function TimelinePage() {
       </ul>
 
       <h2>What we have learned so far</h2>
-      <ul>
-        {LESSONS.map((item) => (
-          <li key={item}>{item}</li>
+      <Stagger className="cards">
+        {LESSONS.map((item, index) => (
+          <StaggerItem key={item}>
+            <GlowCard className="card lesson">
+              <span className="lesson-mark">Lesson {index + 1}</span>
+              <p>{item}</p>
+            </GlowCard>
+          </StaggerItem>
         ))}
-      </ul>
+      </Stagger>
     </>
   );
 }

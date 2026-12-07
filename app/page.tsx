@@ -1,16 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
-import { GlowCard, PressLink, Stagger, StaggerItem } from "@/components/motion";
-import { SITE } from "@/content/site";
-
-const QUICK_FACTS: readonly { label: string; value: string }[] = [
-  { label: "Crew", value: "2–4, for 30 days to 2 months at a time" },
-  { label: "Between crews", value: "Runs unattended for 6–24 months" },
-  { label: "Location concept", value: "Lunar south pole, near Shackleton Crater" },
-  { label: "Model", value: "1:20 on a 2 ft × 2 ft board" },
-  { label: "Floors", value: "Rigid work floor below, inflatable quiet floor above" },
-  { label: "Greenhouse", value: "About 33 m², wrapped around the upper floor" },
-];
+import { HomeHero } from "@/components/HomeHero";
+import { GlowCard, Stagger, StaggerItem } from "@/components/motion";
 
 const NOW: readonly { title: string; text: string; href: string; link: string }[] = [
   { title: "Version 2 of the habitat", text: "After our Preliminary Design Review we reworked the whole design: a bigger 1:20 model, furnished rooms, a gym, a working greenhouse around the top floor and a crown roof.", href: "/habitat", link: "Explore the model" },
@@ -22,29 +12,7 @@ const NOW: readonly { title: string; text: string; href: string; link: string }[
 export default function HomePage() {
   return (
     <>
-      <section className="hero">
-        <div>
-          <h1>AETHER</h1>
-          <p className="tag">{SITE.tagline}</p>
-          <p className="muted">
-            Aether is our {SITE.program} project. It is a two-floor habitat for the Moon with an AI agent that learns how each astronaut is doing and adjusts the light, air and sound to help. We are designing the habitat, writing the software and building a 1:20 model with working electronics.
-          </p>
-          <div className="actions">
-            <PressLink className="button primary" href="/habitat">
-              See the habitat
-            </PressLink>
-            <PressLink className="button" href="/ai">
-              How the AI works
-            </PressLink>
-          </div>
-          <div className="partner-row">
-            <Image src="/assets/nasa-hunch.png" alt="NASA HUNCH" width={96} height={54} style={{ height: 46, width: "auto" }} />
-            <Image src="/assets/frisco-cte.png" alt="Frisco ISD Career and Technical Education Center" width={120} height={54} style={{ height: 46, width: "auto" }} />
-            <span>{SITE.tracks}</span>
-          </div>
-        </div>
-        <Image className="hero-logo" src="/assets/aether-logo-640.png" alt="Aether mission patch: a white A over a domed lunar habitat with Earth rising" width={640} height={640} priority />
-      </section>
+      <HomeHero />
 
       <h2>The problem</h2>
       <p>
@@ -66,16 +34,6 @@ export default function HomePage() {
               <p>{item.text}</p>
               <Link href={item.href}>{item.link}</Link>
             </GlowCard>
-          </StaggerItem>
-        ))}
-      </Stagger>
-
-      <h2>Quick facts</h2>
-      <Stagger as="dl" className="facts">
-        {QUICK_FACTS.map((fact) => (
-          <StaggerItem key={fact.label}>
-            <dt>{fact.label}</dt>
-            <dd>{fact.value}</dd>
           </StaggerItem>
         ))}
       </Stagger>

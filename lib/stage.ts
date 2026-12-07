@@ -103,9 +103,9 @@ export interface Stage {
 }
 
 export async function createStage(THREE: Three, canvas: HTMLCanvasElement, signal: AbortSignal): Promise<Stage> {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); // transparent, so the sky shows behind the model
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setClearColor(0x000000, 1);
+  renderer.setClearColor(0x000000, 0);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1.4, 10, 14000);
   const sky = new THREE.HemisphereLight(0xffffff, 0x70757f, 2.2);
