@@ -1,9 +1,11 @@
 "use client";
 
+import { motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV } from "@/content/site";
+import { SPRING } from "./motion";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -22,6 +24,8 @@ export function SiteHeader() {
                 <li key={item.href}>
                   <Link href={item.href} aria-current={current ? "page" : undefined}>
                     {item.label}
+                    {/* One shared indicator that glides between links instead of jumping. */}
+                    {current ? <motion.span layoutId="nav-indicator" className="nav-indicator" transition={SPRING} /> : null}
                   </Link>
                 </li>
               );

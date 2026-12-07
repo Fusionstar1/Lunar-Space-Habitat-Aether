@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { DataTable } from "@/components/DataTable";
 import { HabitatExplorer } from "@/components/HabitatExplorer";
+import { GlowCard, Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { PageIntro } from "@/components/PageIntro";
 import { StatusLabel } from "@/components/StatusLabel";
-import { FLOOR1_NEXT, FLOOR1_ROOMS, FLOOR2_ROOMS, GREENHOUSE_ZONES, MODEL_FACTS, OPEN_ITEMS, REVISION_LOG, V2_FEATURES, VERSION_HISTORY } from "@/content/habitat";
+import { FLOOR1_ROOMS, FLOOR2_ROOMS, GREENHOUSE_ZONES, MODEL_FACTS, OPEN_ITEMS, REVISION_LOG, V2_FEATURES, VERSION_HISTORY } from "@/content/habitat";
 
 export const metadata: Metadata = { title: "Habitat" };
 
@@ -23,28 +24,20 @@ export default function HabitatPage() {
       <DataTable caption="Revision log, version 1 to version 2" columns={["", "Version 1", "Version 2"]} rows={REVISION_LOG.map((r) => [<strong key="t">{r.topic}</strong>, r.before, r.after])} />
 
       <h2>Floor plans</h2>
-      <div className="plans">
+      <Reveal className="plans">
         <figure>
-          <Image src="/assets/floor1_plan.jpg" alt="Top view of floor 1: airlock, wash, stair and lockers, utility and workshop along the back; wardroom, galley and study/lab across the front" width={1200} height={900} />
+          <Image src="/assets/floor1_plan.jpg" alt="Top view of floor 1: airlock, wash, stair and lockers, utility and workshop along the back; gym, galley with dining table, and the open lab and workshop across the front" width={1200} height={900} />
           <figcaption>Floor 1, the work floor (12 × 9 m).</figcaption>
         </figure>
         <figure>
           <Image src="/assets/floor2_plan.jpg" alt="Top view of floor 2: four crew rooms in the corners, bathroom and stair at the back, lounge in the middle, greenhouse around the outside" width={1200} height={900} />
           <figcaption>Floor 2, the quiet floor (10 × 7 m), with the greenhouse around it.</figcaption>
         </figure>
-      </div>
+      </Reveal>
 
       <h3>Floor 1: work floor</h3>
       <p>Service rooms run along the back wall. Living and work rooms run across the front. One hall links every room, so nothing is a dead-end box.</p>
       <DataTable caption="Floor 1 rooms" columns={["Room", "Area", "What it is for"]} rows={FLOOR1_ROOMS.map((r) => [r.name, r.area, r.purpose])} />
-      <h3>Next CAD revision for floor 1</h3>
-      <p>We agreed these changes on December 6. The plan and 3D model above still show the earlier layout.</p>
-      <ul>
-        {FLOOR1_NEXT.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
-
       <h3>Floor 2: quiet floor</h3>
       <DataTable caption="Floor 2 rooms" columns={["Room", "Area", "What it is for"]} rows={FLOOR2_ROOMS.map((r) => [r.name, r.area, r.purpose])} />
 
@@ -56,24 +49,27 @@ export default function HabitatPage() {
       <p className="note">Crop choices are examples. We have not calculated food yield or oxygen output.</p>
 
       <h2>Roof, night shell and how we show it</h2>
-      {V2_FEATURES.map((feature) => (
-        <div key={feature.name}>
-          <h3>
-            {feature.name} <StatusLabel status={feature.status} />
-          </h3>
-          <p>{feature.text}</p>
-        </div>
-      ))}
+      <Stagger className="cards">
+        {V2_FEATURES.map((feature) => (
+          <StaggerItem key={feature.name}>
+            <GlowCard className="card">
+              <h3>{feature.name}</h3>
+              <StatusLabel status={feature.status} />
+              <p>{feature.text}</p>
+            </GlowCard>
+          </StaggerItem>
+        ))}
+      </Stagger>
 
       <h2>The scale model</h2>
-      <dl className="facts">
+      <Stagger as="dl" className="facts">
         {MODEL_FACTS.map((fact) => (
-          <div key={fact.label}>
+          <StaggerItem key={fact.label}>
             <dt>{fact.label}</dt>
             <dd>{fact.value}</dd>
-          </div>
+          </StaggerItem>
         ))}
-      </dl>
+      </Stagger>
       <p>The console strip across the front of the board holds the electronics and labels.</p>
 
       <h2>How the design got here</h2>

@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { Stagger, StaggerItem } from "./motion";
 
 interface DataTableProps {
   caption: string;
@@ -6,7 +9,7 @@ interface DataTableProps {
   rows: readonly (readonly ReactNode[])[];
 }
 
-/** One table style for the whole site. Scrolls sideways on a phone instead of breaking the page. */
+/** One table style for the whole site. Rows cascade in; on a phone it scrolls sideways instead of breaking the page. */
 export function DataTable({ caption, columns, rows }: DataTableProps) {
   return (
     <div className="table-scroll">
@@ -14,22 +17,22 @@ export function DataTable({ caption, columns, rows }: DataTableProps) {
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr>
-            {columns.map((column) => (
-              <th key={column} scope="col">
+            {columns.map((column, index) => (
+              <th key={`${column}-${index}`} scope="col">
                 {column}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody>
+        <Stagger as="tbody">
           {rows.map((row, rowIndex) => (
-            <tr key={rowIndex}>
+            <StaggerItem as="tr" key={rowIndex}>
               {row.map((cell, cellIndex) => (
                 <td key={cellIndex}>{cell}</td>
               ))}
-            </tr>
+            </StaggerItem>
           ))}
-        </tbody>
+        </Stagger>
       </table>
     </div>
   );

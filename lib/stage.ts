@@ -18,6 +18,31 @@ export const PLAN_DEPTH_M = 9;
 export const FLOOR_TOP_MM = { 1: 5, 2: 145 } as const;
 export const WALL_MM = 135;
 
+/**
+ * Camera and layer motion use a spring, not a timed ease: quick to start, a soft landing,
+ * settled in about a third of a second. Semi-implicit Euler is stable at these values for dt <= 0.1 s.
+ */
+const SPRING_STIFFNESS = 210;
+const SPRING_DAMPING = 26;
+class Spring {
+  velocity = 0;
+  constructor(public value: number) {}
+  step(target: number, dt: number, calm: boolean): number {
+    if (calm) {
+      this.value = target;
+      this.velocity = 0;
+      return this.value;
+    }
+    // Two sub-steps keep it stable when a frame is long.
+    const h = dt / 2;
+    for (let i = 0; i < 2; i++) {
+      this.velocity += (SPRING_STIFFNESS * (target - this.value) - SPRING_DAMPING * this.velocity) * h;
+      this.value += this.velocity * h;
+    }
+    return this.value;
+  }
+}
+
 const MIN_PITCH = -1.35;
 const MAX_PITCH = 1.5;
 const MIN_ZOOM = 0.35;
@@ -232,7 +257,14 @@ export async function createStage(THREE: Three, canvas: HTMLCanvasElement, signa
   const target = new THREE.Vector3(0, 150, 0);
   const wanted = new THREE.Vector3();
   const projected = new THREE.Vector3();
-  let distance = view.distance;
+  const springs = {
+    x: new Spring(0),
+    y: new Spring(150),
+    z: new Spring(0),
+    distance: new Spring(view.distance),
+    floor2Lift: new Spring(0),
+    crownLift: new Spring(0),
+  };
   let previous = performance.now();
   let clock = 0;
   let frame = 0;
@@ -244,12 +276,12 @@ export async function createStage(THREE: Three, canvas: HTMLCanvasElement, signa
     if (!onScreen || document.hidden) return;
     const calm = still.matches;
     clock += dt;
-    const ease = calm ? 1 : Math.min(1, dt * 3);
+    const fade = calm ? 1 : Math.min(1, dt * 9); // opacity must not overshoot, so it eases instead of springing
 
-    current.floor2Lift += (view.floor2Lift - current.floor2Lift) * ease;
-    current.crownLift += (view.crownLift - current.crownLift) * ease;
-    current.floor2Opacity += (view.floor2Opacity - current.floor2Opacity) * ease;
-    current.crownOpacity += (view.crownOpacity - current.crownOpacity) * ease;
+    current.floor2Lift = springs.floor2Lift.step(view.floor2Lift, dt, calm);
+    current.crownLift = springs.crownLift.step(view.crownLift, dt, calm);
+    current.floor2Opacity += (view.floor2Opacity - current.floor2Opacity) * fade;
+    current.crownOpacity += (view.crownOpacity - current.crownOpacity) * fade;
     model.floor2.position.z = current.floor2Lift;
     model.crown.position.z = current.crownLift;
     model.setLayerOpacity("floor2", current.floor2Opacity);
@@ -257,8 +289,8 @@ export async function createStage(THREE: Three, canvas: HTMLCanvasElement, signa
 
     const [cx, cy, cz] = toCad(view.focus.x, view.focus.y, view.focus.z);
     wanted.set(cx - 300, cz, -cy + 225);
-    target.lerp(wanted, ease);
-    distance += (view.distance * view.zoom - distance) * ease;
+    target.set(springs.x.step(wanted.x, dt, calm), springs.y.step(wanted.y, dt, calm), springs.z.step(wanted.z, dt, calm));
+    const distance = Math.max(200, springs.distance.step(view.distance * view.zoom, dt, calm));
     if (view.autoRotate && pointers.size === 0 && !calm) view.yaw += dt * 0.14;
     const flat = Math.cos(view.pitch) * distance;
     camera.position.set(target.x + Math.sin(view.yaw) * flat, target.y + Math.sin(view.pitch) * distance, target.z + Math.cos(view.yaw) * flat);

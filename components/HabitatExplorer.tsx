@@ -1,8 +1,11 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { FLOORS, ROOMS, roomAt, type FloorId, type Room } from "@/content/rooms";
 import { createRoomMarker, createStage, FLOOR_TOP_MM, PLAN_DEPTH_M, PLAN_WIDTH_M, placeLabels, WALL_MM, type Stage } from "@/lib/stage";
+import { GlowButton, PressButton, SPRING, Stagger, StaggerItem } from "./motion";
+import { RoomChatDrawer } from "./RoomChat";
 import { StatusLabel } from "./StatusLabel";
 
 /**
@@ -40,6 +43,7 @@ export function HabitatExplorer() {
   const [mode, setMode] = useState<ViewMode>("whole");
   const [roomId, setRoomId] = useState<string | null>(null);
   const [loadState, setLoadState] = useState<LoadState>("loading");
+  const [chatOpen, setChatOpen] = useState(false);
 
   const floor: FloorId | null = mode === 1 || mode === 2 ? mode : null;
   const room = ROOMS.find((item) => item.id === roomId) ?? null;
@@ -50,6 +54,9 @@ export function HabitatExplorer() {
     setMode(next);
     setRoomId(null);
   };
+
+  // A chat belongs to one room; close it when the room changes.
+  useEffect(() => setChatOpen(false), [roomId]);
 
   // Push the selection to the stage.
   useEffect(() => {
@@ -174,7 +181,8 @@ export function HabitatExplorer() {
           <div className="segmented" role="group" aria-label="View">
             {VIEW_BUTTONS.map((button) => (
               <button key={button.label} type="button" aria-pressed={mode === button.mode} onClick={() => chooseMode(button.mode)}>
-                {button.label}
+                {mode === button.mode ? <motion.span layoutId="view-pill" className="segmented-pill" transition={SPRING} /> : null}
+                <span>{button.label}</span>
               </button>
             ))}
           </div>
@@ -192,82 +200,129 @@ export function HabitatExplorer() {
         </div>
       </div>
 
-      <div className="explorer-panel" aria-live="polite">
-        {room ? (
-          <div className="panel-body" key={room.id}>
-            <button type="button" className="panel-back" onClick={() => setRoomId(null)}>
-              ← {floorInfo?.name ?? "Floor"}
-            </button>
-            <h3>{room.name}</h3>
-            <p className="panel-meta">{room.area}</p>
-            <p>{room.purpose}</p>
-            <p>
-              <span className="run-label">In the room</span>
-              {room.inside}
-            </p>
-            {room.monitors ? (
-              <p>
-                <span className="run-label">The agent monitors</span>
-                {room.monitors}
-              </p>
-            ) : null}
-            {room.adapts ? (
-              <p>
-                <span className="run-label">The agent adapts</span>
-                {room.adapts}
-              </p>
-            ) : null}
-            {room.note ? <p className="run-note">{room.note}</p> : null}
-            {room.parts ? (
-              <ul className="run-chips">
-                {room.parts.map((part) => (
-                  <li key={part.name}>
-                    {part.name} <StatusLabel status={part.status} />
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-        ) : floorInfo ? (
-          <div className="panel-body" key={floorInfo.id}>
-            <button type="button" className="panel-back" onClick={() => chooseMode("whole")}>
-              ← Whole model
-            </button>
-            <h3>{floorInfo.name}</h3>
-            <p className="panel-meta">{floorInfo.size}</p>
-            <p>{floorInfo.summary}</p>
-            <p className="run-label">Pick a room</p>
-            <ul className="room-list">
-              {floorRooms.map((item) => (
-                <li key={item.id}>
-                  <button type="button" onClick={() => setRoomId(item.id)}>
-                    <strong>{item.name}</strong>
-                    <span className="panel-meta">{item.area}</span>
-                    <span>{item.purpose}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : (
-          <div className="panel-body" key="whole">
-            <h3>Explore the model</h3>
-            <p>This is our real version 2 CAD (design of November 16). Drag to turn it in any direction. Pinch, or use + and −, to zoom.</p>
-            <p className="run-label">Pick a floor</p>
-            <ul className="room-list">
-              {FLOORS.map((item) => (
-                <li key={item.id}>
-                  <button type="button" onClick={() => chooseMode(item.id)}>
-                    <strong>{item.name}</strong>
-                    <span className="panel-meta">{item.size}</span>
-                    <span>{item.summary}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <p className="panel-meta">Then pick a room, on the model or in the list, to see what is in it and what the agent does there.</p>
-          </div>
-        )}
+      <div className="explorer-panel">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            className="panel-body"
+            key={room ? room.id : floorInfo ? `floor-${floorInfo.id}` : "whole"}
+            initial={{ opacity: 0, x: 14, filter: "blur(6px)" }}
+            animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+            exit={{ opacity: 0, x: -10, filter: "blur(4px)", transition: { duration: 0.12 } }}
+            transition={SPRING}
+          >
+            {room ? (
+              <>
+                <button type="button" className="panel-back" onClick={() => setRoomId(null)}>
+                  ← {floorInfo?.name ?? "Floor"}
+                </button>
+                <div className="panel-title">
+                  <div>
+                    <h3>{room.name}</h3>
+                    <p className="panel-meta">
+                      Floor {room.floor} · {room.area}
+                    </p>
+                  </div>
+                  <PressButton type="button" className="button chat-toggle" aria-expanded={chatOpen} onClick={() => setChatOpen((value) => !value)}>
+                    {chatOpen ? "Close chat" : "Ask about this room"}
+                  </PressButton>
+                </div>
+                <RoomChatDrawer room={room} open={chatOpen} />
+                <Stagger immediate className="panel-sections">
+                  <StaggerItem>
+                    <p className="panel-lead">{room.purpose}</p>
+                  </StaggerItem>
+                  <StaggerItem>
+                    <span className="run-label">Why it is designed this way</span>
+                    <p>{room.design}</p>
+                  </StaggerItem>
+                  <StaggerItem>
+                    <span className="run-label">What is in it</span>
+                    <ul className="panel-list">
+                      {room.features.map((feature) => (
+                        <li key={feature}>{feature}</li>
+                      ))}
+                    </ul>
+                  </StaggerItem>
+                  <StaggerItem>
+                    <span className="run-label">A normal day</span>
+                    <p>{room.dayToDay}</p>
+                  </StaggerItem>
+                  {room.monitors || room.adapts ? (
+                    <StaggerItem className="panel-agent">
+                      <span className="run-label">What the Aether agent does here · planned</span>
+                      {room.monitors ? (
+                        <p>
+                          <strong>Monitors.</strong> {room.monitors}
+                        </p>
+                      ) : null}
+                      {room.adapts ? (
+                        <p>
+                          <strong>Adapts.</strong> {room.adapts}
+                        </p>
+                      ) : null}
+                    </StaggerItem>
+                  ) : null}
+                  {room.parts ? (
+                    <StaggerItem>
+                      <span className="run-label">Electronics in the model</span>
+                      <ul className="run-chips">
+                        {room.parts.map((part) => (
+                          <li key={part.name}>
+                            {part.name} <StatusLabel status={part.status} />
+                          </li>
+                        ))}
+                      </ul>
+                    </StaggerItem>
+                  ) : null}
+                  {room.note ? (
+                    <StaggerItem>
+                      <p className="run-note">{room.note}</p>
+                    </StaggerItem>
+                  ) : null}
+                </Stagger>
+              </>
+            ) : floorInfo ? (
+              <>
+                <button type="button" className="panel-back" onClick={() => chooseMode("whole")}>
+                  ← Whole model
+                </button>
+                <h3>{floorInfo.name}</h3>
+                <p className="panel-meta">{floorInfo.size}</p>
+                <p>{floorInfo.summary}</p>
+                <p className="run-label">Pick a room</p>
+                <Stagger immediate as="ul" className="room-list">
+                  {floorRooms.map((item) => (
+                    <StaggerItem as="li" key={item.id}>
+                      <GlowButton onClick={() => setRoomId(item.id)}>
+                        <strong>{item.name}</strong>
+                        <span className="panel-meta">{item.area}</span>
+                        <span>{item.purpose}</span>
+                      </GlowButton>
+                    </StaggerItem>
+                  ))}
+                </Stagger>
+              </>
+            ) : (
+              <>
+                <h3>Explore the model</h3>
+                <p>This is our version 2 CAD with the gym, the bigger galley and the open lab. Drag to turn it in any direction. Pinch, or use + and −, to zoom.</p>
+                <p className="run-label">Pick a floor</p>
+                <Stagger immediate as="ul" className="room-list">
+                  {FLOORS.map((item) => (
+                    <StaggerItem as="li" key={item.id}>
+                      <GlowButton onClick={() => chooseMode(item.id)}>
+                        <strong>{item.name}</strong>
+                        <span className="panel-meta">{item.size}</span>
+                        <span>{item.summary}</span>
+                      </GlowButton>
+                    </StaggerItem>
+                  ))}
+                </Stagger>
+                <p className="panel-meta">Then pick a room, on the model or in the list, to read about it and ask questions.</p>
+              </>
+            )}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </section>
   );

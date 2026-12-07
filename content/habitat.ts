@@ -22,24 +22,16 @@ export interface Room {
   purpose: string;
 }
 
-/** Floor 1 as drawn in the current CAD (design of November 16, 2026). */
+/** Floor 1 with the December 6 changes (gym, bigger galley, open lab). */
 export const FLOOR1_ROOMS: readonly Room[] = [
   { name: "Airlock", area: "6 m²", purpose: "Entry, suits on and off, dust held here. Opens to the main hall." },
   { name: "Wash", area: "5 m²", purpose: "Shower, toilet, dust rinse." },
   { name: "Stair and lockers", area: "10 m²", purpose: "Stair to floor 2 built against the back wall, with everyday crew storage under it." },
   { name: "Utility", area: "7 m²", purpose: "Life support (air, water) and laundry." },
-  { name: "Workshop", area: "6 m²", purpose: "Repairs, tools, spares, 3D printing." },
   { name: "Gallery hall", area: "full width", purpose: "One passage that every room opens off, with a window at the far end." },
-  { name: "Wardroom", area: "20 m²", purpose: "Dining table, meetings, downtime." },
-  { name: "Galley", area: "17 m²", purpose: "Open kitchen: fridge, oven, pantry, cooktop and sink." },
-  { name: "Study and lab", area: "19 m²", purpose: "Science benches, desks, first aid." },
-];
-
-/** Changes agreed on December 6, 2026. They are in the concept video; the CAD files still show the layout above. */
-export const FLOOR1_NEXT: readonly string[] = [
-  "A gym (treadmill, bike, weights, mat) replaces the wardroom, and is made smaller: about 13 m².",
-  "The galley and dining room gets the space, about 21 m². Kitchen fittings run along the walls like a modern home, and the dining table sits at the front next to the cooking area.",
-  "The workshop opens into the lab as one larger L-shaped space.",
+  { name: "Gym", area: "about 13 m²", purpose: "Treadmill, exercise bike, weights rack and mat. It replaces the old wardroom." },
+  { name: "Galley and dining", area: "about 21 m²", purpose: "Kitchen fittings along the walls like a modern home, with the dining table at the front." },
+  { name: "Lab and workshop", area: "about 28 m²", purpose: "One open space for science, desks, repairs and first aid." },
 ];
 
 export const FLOOR2_ROOMS: readonly Room[] = [
@@ -127,10 +119,12 @@ export const VERSION_HISTORY: readonly VersionEntry[] = [
   { version: "Design A v3", when: "Oct 4", what: "Merged into 42 bigger pieces." },
   { version: "Design A v4", when: "Oct 6", what: "21 pieces, smooth regolith-dome shell, looser 2.2 mm snaps. This is the model we showed at PDR." },
   { version: "Version 2", when: "Nov 13 on", what: "Full rework at 1:20: both floors redesigned and furnished, wrap-around greenhouse, crown roof." },
+  { version: "Version 2, floor 1 update", when: "Dec 6", what: "Gym replaces the wardroom, the galley grows and gains the dining table, and the workshop opens into the lab." },
 ];
 
 export const OPEN_ITEMS: readonly string[] = [
   "Nothing in version 2 has been printed yet. Piece joints are plain butt joints with no alignment pins.",
+  "The gym and new kitchen are in this site’s model as simple blocks. The print pieces, drawing sheets and furniture list still need the same update.",
   "Dust control inside the airlock, now that it opens to the hall.",
   "One bathroom for four crew on floor 2.",
   "Pressure, shielding and structural loads for a glazed greenhouse on the floor-1 roof.",

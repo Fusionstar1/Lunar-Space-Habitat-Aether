@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { GlowCard, PressLink, Stagger, StaggerItem } from "@/components/motion";
 import { SITE } from "@/content/site";
 
 const QUICK_FACTS: readonly { label: string; value: string }[] = [
@@ -9,6 +10,13 @@ const QUICK_FACTS: readonly { label: string; value: string }[] = [
   { label: "Model", value: "1:20 on a 2 ft × 2 ft board" },
   { label: "Floors", value: "Rigid work floor below, inflatable quiet floor above" },
   { label: "Greenhouse", value: "About 33 m², wrapped around the upper floor" },
+];
+
+const NOW: readonly { title: string; text: string; href: string; link: string }[] = [
+  { title: "Version 2 of the habitat", text: "After our Preliminary Design Review we reworked the whole design: a bigger 1:20 model, furnished rooms, a gym, a working greenhouse around the top floor and a crown roof.", href: "/habitat", link: "Explore the model" },
+  { title: "Our own AI agent", text: "We decided to build an agent that learns as the astronauts use the habitat, so it becomes unique to that crew.", href: "/ai", link: "Watch the walkthrough" },
+  { title: "Sound in every room", text: "Machine noise tuned into calming hums by day and sleep sounds at night, adjustable by hand.", href: "/ai", link: "Read about the soundscape" },
+  { title: "Electronics", text: "An ESP32 with a light loop, a mist maker and sensors placed in the rooms they belong to.", href: "/electronics", link: "See the parts" },
 ];
 
 export default function HomePage() {
@@ -22,12 +30,12 @@ export default function HomePage() {
             Aether is our {SITE.program} project. It is a two-floor habitat for the Moon with an AI agent that learns how each astronaut is doing and adjusts the light, air and sound to help. We are designing the habitat, writing the software and building a 1:20 model with working electronics.
           </p>
           <div className="actions">
-            <Link className="button primary" href="/habitat">
+            <PressLink className="button primary" href="/habitat">
               See the habitat
-            </Link>
-            <Link className="button" href="/ai">
+            </PressLink>
+            <PressLink className="button" href="/ai">
               How the AI works
-            </Link>
+            </PressLink>
           </div>
           <div className="partner-row">
             <Image src="/assets/nasa-hunch.png" alt="NASA HUNCH" width={96} height={54} style={{ height: 46, width: "auto" }} />
@@ -50,30 +58,27 @@ export default function HomePage() {
       <p>The AI supports the crew. It never makes a medical decision on its own.</p>
 
       <h2>Where we are now</h2>
-      <ul>
-        <li>
-          <strong>Version 2 of the habitat.</strong> After our Preliminary Design Review we reworked the whole design: a bigger 1:20 model, furnished rooms, a working greenhouse around the top floor and a crown roof. <Link href="/habitat">See the habitat.</Link>
-        </li>
-        <li>
-          <strong>Our own AI agent.</strong> We decided to build an agent that learns as the astronauts use the habitat, so it becomes unique to that crew. <Link href="/ai">See the plan.</Link>
-        </li>
-        <li>
-          <strong>Sound in every room.</strong> Machine noise tuned into calming hums by day and sleep sounds at night. <Link href="/ai">Read about the soundscape.</Link>
-        </li>
-        <li>
-          <strong>Electronics.</strong> An ESP32 with a light loop, a mist maker and sensors placed in the rooms they belong to. <Link href="/electronics">See the parts.</Link>
-        </li>
-      </ul>
+      <Stagger className="cards">
+        {NOW.map((item) => (
+          <StaggerItem key={item.title}>
+            <GlowCard className="card">
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+              <Link href={item.href}>{item.link}</Link>
+            </GlowCard>
+          </StaggerItem>
+        ))}
+      </Stagger>
 
       <h2>Quick facts</h2>
-      <dl className="facts">
+      <Stagger as="dl" className="facts">
         {QUICK_FACTS.map((fact) => (
-          <div key={fact.label}>
+          <StaggerItem key={fact.label}>
             <dt>{fact.label}</dt>
             <dd>{fact.value}</dd>
-          </div>
+          </StaggerItem>
         ))}
-      </dl>
+      </Stagger>
     </>
   );
 }

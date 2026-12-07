@@ -1,9 +1,11 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LAPTOP, SECTIONS, STOPS, type FlowColor, type Spot, type Stop } from "@/content/agentRun";
 import { ROOMS, roomAt } from "@/content/rooms";
 import { createRoomMarker, createStage, FLOOR_TOP_MM, MM_PER_M, placeLabels, WALL_MM, type Stage } from "@/lib/stage";
+import { PressButton, SPRING, Stagger, StaggerItem } from "./motion";
 import { StatusLabel } from "./StatusLabel";
 
 /**
@@ -435,44 +437,59 @@ export function AgentRun() {
               )}
             </div>
           ) : null}
-          <div className="run-body" key={index}>
-            <h3>{stop.title}</h3>
-            <p className="run-sentence">{stop.sentence}</p>
-            {stop.monitors ? (
-              <p>
-                <span className="run-label">Monitors</span>
-                {stop.monitors}
-              </p>
-            ) : null}
-            {stop.adapts ? (
-              <p>
-                <span className="run-label">Adapts</span>
-                {stop.adapts}
-              </p>
-            ) : null}
-            {stop.points ? (
-              <ul className="run-points">
-                {stop.points.map((point) => (
-                  <li key={point.label}>
-                    <strong>{point.label}</strong>
-                    <span>
-                      {point.text} {point.status ? <StatusLabel status={point.status} /> : null}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {stop.note ? <p className="run-note">{stop.note}</p> : null}
-            {stop.hardware ? (
-              <ul className="run-chips">
-                {stop.hardware.map((chip) => (
-                  <li key={chip.name}>
-                    {chip.name} <StatusLabel status={chip.status} />
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              className="run-body"
+              key={index}
+              initial={{ opacity: 0, y: 12, filter: "blur(6px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -8, filter: "blur(4px)", transition: { duration: 0.12 } }}
+              transition={SPRING}
+            >
+              <h3>{stop.title}</h3>
+              <p className="run-sentence">{stop.sentence}</p>
+              <Stagger immediate>
+                {stop.monitors ? (
+                  <StaggerItem as="p">
+                    <span className="run-label">Monitors</span>
+                    {stop.monitors}
+                  </StaggerItem>
+                ) : null}
+                {stop.adapts ? (
+                  <StaggerItem as="p">
+                    <span className="run-label">Adapts</span>
+                    {stop.adapts}
+                  </StaggerItem>
+                ) : null}
+                {stop.points ? (
+                  <ul className="run-points">
+                    {stop.points.map((point) => (
+                      <StaggerItem as="li" key={point.label}>
+                        <strong>{point.label}</strong>
+                        <span>
+                          {point.text} {point.status ? <StatusLabel status={point.status} /> : null}
+                        </span>
+                      </StaggerItem>
+                    ))}
+                  </ul>
+                ) : null}
+                {stop.note ? (
+                  <StaggerItem as="p" className="run-note">
+                    {stop.note}
+                  </StaggerItem>
+                ) : null}
+                {stop.hardware ? (
+                  <ul className="run-chips">
+                    {stop.hardware.map((chip) => (
+                      <StaggerItem as="li" key={chip.name}>
+                        {chip.name} <StatusLabel status={chip.status} />
+                      </StaggerItem>
+                    ))}
+                  </ul>
+                ) : null}
+              </Stagger>
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
 
@@ -481,10 +498,10 @@ export function AgentRun() {
       </div>
 
       <div className="run-controls">
-        <button type="button" className="button" onClick={() => go(index - 1)}>
+        <PressButton type="button" className="button" onClick={() => go(index - 1)}>
           Back
-        </button>
-        <button
+        </PressButton>
+        <PressButton
           type="button"
           className="button primary"
           onClick={() => {
@@ -497,15 +514,16 @@ export function AgentRun() {
           disabled={reduceMotion}
         >
           {autoplay ? "Pause" : "Play"}
-        </button>
-        <button type="button" className="button" onClick={() => go(index + 1)}>
+        </PressButton>
+        <PressButton type="button" className="button" onClick={() => go(index + 1)}>
           Next
-        </button>
+        </PressButton>
         <ul className="run-sections">
           {SECTIONS.map((section) => (
             <li key={section}>
               <button type="button" aria-current={section === stop.section ? "step" : undefined} onClick={() => go(STOPS.findIndex((item) => item.section === section))}>
                 {section}
+                {section === stop.section ? <motion.span layoutId="run-section-indicator" className="nav-indicator" transition={SPRING} /> : null}
               </button>
             </li>
           ))}

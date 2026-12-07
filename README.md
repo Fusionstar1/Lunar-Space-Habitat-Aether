@@ -2,7 +2,7 @@
 
 The Aether project website: NASA HUNCH 2026–27, Frisco ISD Career and Technical Education Center.
 
-Built with Next.js (App Router) and TypeScript. Every page is static, so it runs on Vercel's free Hobby plan with no settings to change.
+Built with Next.js (App Router), TypeScript, three.js for the 3D model and Motion for the animations. The pages are static; the only server code is the small room-chat endpoint. It runs on Vercel's Hobby plan.
 
 ## Put it on Vercel
 
@@ -22,11 +22,31 @@ All of the words and tables live in `content/`. You do not need to touch the pag
 | `content/site.ts` | Navigation, team names, school, "last updated" date |
 | `content/problem.ts` | Requirements, design matrix, previous solutions, patents, articles |
 | `content/habitat.ts` | Revision log, rooms, greenhouse, model facts, open items |
+| `content/rooms.ts` | Every room in the interactive model: write-up, parts, position |
 | `content/ai.ts` | Agent plan, iterations, model results, sound feature |
+| `content/agentRun.ts` | The stops of the agent walkthrough |
 | `content/electronics.ts` | Parts list, pins, controller states |
 | `content/timeline.ts` | Timeline, work split, lessons |
 
 Images are in `public/assets/`. The 3D model on the Habitat page reads the CAD piece files in `public/cad/`.
+
+## Room chat ("Ask about this room")
+
+The chat on the Habitat page works with no setup: it answers from the room notes in `content/rooms.ts`.
+
+To have Claude write the answers instead (still using only those notes):
+
+1. Get an API key from the Anthropic Console.
+2. In Vercel: Project → Settings → Environment Variables → add `ANTHROPIC_API_KEY` with the key. Never put the key in a file in this repository.
+3. Redeploy.
+
+Optional: set `AETHER_CHAT_MODEL` to choose the model (default `claude-haiku-5-5`).
+
+Things to know: every AI answer costs a little money on that key, and the site is public. The endpoint limits each visitor to 8 questions a minute, caps question and answer length, and falls back to the notes if the AI call fails, but set a spending limit on the key as well.
+
+## Updating the 3D model
+
+`tools/cad_gym_update.py` is the script that applied the gym, galley and lab changes to the CAD pieces in `public/cad/` and redrew `public/assets/floor1_plan.jpg`. It needs the original piece files, which are not in this repository.
 
 ## Add the Portfolio section later
 
@@ -41,6 +61,6 @@ Needs Node.js 20.9 or newer.
 npm install
 npm run dev        # http://localhost:3000
 npm run typecheck  # TypeScript check
-npm test           # tests for the CAD file decoder
+npm test           # unit tests (CAD decoder, room picking, chat answers)
 npm run build      # the same build Vercel runs
 ```
