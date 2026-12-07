@@ -1,0 +1,90 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import { DataTable } from "@/components/DataTable";
+import { HabitatViewer } from "@/components/HabitatViewer";
+import { PageIntro } from "@/components/PageIntro";
+import { StatusLabel } from "@/components/StatusLabel";
+import { FLOOR1_NEXT, FLOOR1_ROOMS, FLOOR2_ROOMS, GREENHOUSE_ZONES, MODEL_FACTS, OPEN_ITEMS, REVISION_LOG, V2_FEATURES, VERSION_HISTORY } from "@/content/habitat";
+
+export const metadata: Metadata = { title: "Habitat" };
+
+export default function HabitatPage() {
+  return (
+    <>
+      <PageIntro title="Habitat">
+        <p>
+          Version 2 of Aether is a two-floor home on the Moon. The lower floor is a rigid module that arrives pre-built: it is the work floor, with the kitchen, storage and life support. The upper floor is an inflatable: it is quiet-only, with the crew quarters and a lounge, and a working greenhouse wraps around it.
+        </p>
+      </PageIntro>
+
+      <HabitatViewer />
+
+      <h2>What changed since our design review</h2>
+      <DataTable caption="Revision log, version 1 to version 2" columns={["", "Version 1", "Version 2"]} rows={REVISION_LOG.map((r) => [<strong key="t">{r.topic}</strong>, r.before, r.after])} />
+
+      <h2>Floor plans</h2>
+      <div className="plans">
+        <figure>
+          <Image src="/assets/floor1_plan.jpg" alt="Top view of floor 1: airlock, wash, stair and lockers, utility and workshop along the back; wardroom, galley and study/lab across the front" width={1200} height={900} />
+          <figcaption>Floor 1, the work floor (12 × 9 m).</figcaption>
+        </figure>
+        <figure>
+          <Image src="/assets/floor2_plan.jpg" alt="Top view of floor 2: four crew rooms in the corners, bathroom and stair at the back, lounge in the middle, greenhouse around the outside" width={1200} height={900} />
+          <figcaption>Floor 2, the quiet floor (10 × 7 m), with the greenhouse around it.</figcaption>
+        </figure>
+      </div>
+
+      <h3>Floor 1: work floor</h3>
+      <p>Service rooms run along the back wall. Living and work rooms run across the front. One hall links every room, so nothing is a dead-end box.</p>
+      <DataTable caption="Floor 1 rooms" columns={["Room", "Area", "What it is for"]} rows={FLOOR1_ROOMS.map((r) => [r.name, r.area, r.purpose])} />
+      <h3>Next CAD revision for floor 1</h3>
+      <p>We agreed these changes on December 6. The plan and 3D model above still show the earlier layout.</p>
+      <ul>
+        {FLOOR1_NEXT.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+
+      <h3>Floor 2: quiet floor</h3>
+      <DataTable caption="Floor 2 rooms" columns={["Room", "Area", "What it is for"]} rows={FLOOR2_ROOMS.map((r) => [r.name, r.area, r.purpose])} />
+
+      <h2>Greenhouse</h2>
+      <p>
+        The greenhouse uses the roof ledge of floor 1 around the upper floor, about 33 m². It is where the astronauts grow their own things, including food and experiments, and a place to get away. There is no furniture in it. Plants move from the seedling racks to the beds and towers, then to harvest and the galley.
+      </p>
+      <DataTable caption="Greenhouse zones" columns={["Zone", "What grows there"]} rows={GREENHOUSE_ZONES.map((z) => [z.zone, z.what])} />
+      <p className="note">Crop choices are examples. We have not calculated food yield or oxygen output.</p>
+
+      <h2>Roof, night shell and how we show it</h2>
+      {V2_FEATURES.map((feature) => (
+        <div key={feature.name}>
+          <h3>
+            {feature.name} <StatusLabel status={feature.status} />
+          </h3>
+          <p>{feature.text}</p>
+        </div>
+      ))}
+
+      <h2>The scale model</h2>
+      <dl className="facts">
+        {MODEL_FACTS.map((fact) => (
+          <div key={fact.label}>
+            <dt>{fact.label}</dt>
+            <dd>{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p>The console strip across the front of the board holds the electronics and labels.</p>
+
+      <h2>How the design got here</h2>
+      <DataTable caption="Design history" columns={["Version", "When (2026)", "What changed"]} rows={VERSION_HISTORY.map((v) => [v.version, v.when, v.what])} />
+
+      <h2>Still working out</h2>
+      <ul>
+        {OPEN_ITEMS.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </>
+  );
+}
