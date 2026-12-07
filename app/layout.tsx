@@ -6,7 +6,7 @@ import { MotionProvider } from "@/components/motion";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import "@fontsource/aubrey/400.css";
+import "@fontsource/limelight/400.css";
 import "@fontsource/josefin-sans/400.css";
 import "@fontsource/josefin-sans/600.css";
 import "@fontsource/playfair-display/700.css";

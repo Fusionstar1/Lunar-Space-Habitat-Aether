@@ -2,7 +2,7 @@
 
 The Aether project website: NASA HUNCH 2026–27, Frisco ISD Career and Technical Education Center.
 
-Built with Next.js (App Router), TypeScript, three.js for the 3D model and Motion for the animations. The look is retro art deco with a high-tech edge: charcoal paper with grain, cream ink and ochre, Aubrey capitals for headings, Josefin Sans for text and IBM Plex Mono for small labels. All fonts are bundled through `@fontsource`, so the build needs no network access.
+Built with Next.js (App Router), TypeScript, three.js for the 3D model and Motion for the animations. The look is retro art deco with a high-tech edge: charcoal paper with grain, cream ink and ochre, Limelight capitals for headings and the nav, Josefin Sans for text and IBM Plex Mono for small labels. All fonts are bundled through `@fontsource`, so the build needs no network access.
 
 ## Put it on Vercel
 
