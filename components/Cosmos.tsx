@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 /**
- * The night sky behind every page: three depths of faint stars that slide at different
+ * The night sky behind every page: three depths of faint cream and ochre stars that slide at different
  * speeds as you scroll, an occasional shooting star, and a layer of film grain.
  * Drawn at about 30 frames a second, paused when the tab is hidden, and still for reduced motion.
  */
@@ -26,7 +26,7 @@ interface Meteor {
   life: number;
 }
 
-const COLORS = { white: "226,233,245", gold: "226,233,245", aether: "176,205,235" } as const;
+const COLORS = { white: "226,213,186", gold: "189,147,84", aether: "226,213,186" } as const;
 const FRAME_MS = 1000 / 30;
 
 export function Cosmos() {
@@ -112,8 +112,8 @@ export function Cosmos() {
         const tailX = meteor.x - meteor.vx * 0.16;
         const tailY = meteor.y - meteor.vy * 0.16;
         const trail = context.createLinearGradient(meteor.x, meteor.y, tailX, tailY);
-        trail.addColorStop(0, `rgba(255,244,214,${Math.max(0, meteor.life).toFixed(3)})`);
-        trail.addColorStop(1, "rgba(255,244,214,0)");
+        trail.addColorStop(0, `rgba(226,213,186,${Math.max(0, meteor.life).toFixed(3)})`);
+        trail.addColorStop(1, "rgba(226,213,186,0)");
         context.strokeStyle = trail;
         context.lineWidth = 1.6;
         context.beginPath();

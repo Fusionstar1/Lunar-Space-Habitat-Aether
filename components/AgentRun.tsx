@@ -145,18 +145,18 @@ export function AgentRun() {
       };
 
       // Display board and the laptop that runs the agent.
-      const board = new THREE.Mesh(own(new THREE.PlaneGeometry(609.6, 609.6)), own(new THREE.MeshStandardMaterial({ color: 0x0c1017, roughness: 1 })));
+      const board = new THREE.Mesh(own(new THREE.PlaneGeometry(609.6, 609.6)), own(new THREE.MeshStandardMaterial({ color: 0x1f1e1c, roughness: 1 })));
       board.position.set(300, 150.2, -6);
-      const boardEdge = new THREE.LineSegments(own(new THREE.EdgesGeometry(board.geometry)), own(new THREE.LineBasicMaterial({ color: 0x2a3a48 })));
+      const boardEdge = new THREE.LineSegments(own(new THREE.EdgesGeometry(board.geometry)), own(new THREE.LineBasicMaterial({ color: 0x5a5346 })));
       boardEdge.position.copy(board.position);
-      const laptop = new THREE.Mesh(own(new THREE.BoxGeometry(46, 30, 4)), own(new THREE.MeshStandardMaterial({ color: 0xcfd6e2, emissive: 0x2f5fa8, emissiveIntensity: 0.6 })));
+      const laptop = new THREE.Mesh(own(new THREE.BoxGeometry(46, 30, 4)), own(new THREE.MeshStandardMaterial({ color: 0xcfd6e2, emissive: 0x7a5a26, emissiveIntensity: 0.6 })));
       laptop.position.set(...stage.toCad(LAPTOP.x, LAPTOP.y, 2));
       model.root.add(board, boardEdge, laptop);
 
       // Pulsing rings that mark the rooms a stop is about.
       const ringGeometry = own(new THREE.RingGeometry(0.86, 1, 64));
       const rings = Array.from({ length: MAX_RINGS }, () => {
-        const material = own(new THREE.MeshBasicMaterial({ color: 0x62e3b3, transparent: true, opacity: 0, side: THREE.DoubleSide, depthTest: false, blending: THREE.AdditiveBlending }));
+        const material = own(new THREE.MeshBasicMaterial({ color: 0xe0a94e, transparent: true, opacity: 0, side: THREE.DoubleSide, depthTest: false, blending: THREE.AdditiveBlending }));
         const mesh = new THREE.Mesh(ringGeometry, material);
         mesh.renderOrder = 5;
         mesh.visible = false;
@@ -194,7 +194,7 @@ export function AgentRun() {
         return mesh;
       });
       model.root.add(particles, lines);
-      const pickedMarker = createRoomMarker(stage, 0x62e3b3, 3);
+      const pickedMarker = createRoomMarker(stage, 0xe0a94e, 3);
 
       const spotToCad = (spot: Spot, heights: readonly [number, number, number]): [number, number, number] =>
         stage.toCad(spot.x, spot.y, heights[spot.floor] + (spot.floor === 2 ? stage.current.floor2Lift : 0));

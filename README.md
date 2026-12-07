@@ -2,7 +2,7 @@
 
 The Aether project website: NASA HUNCH 2026–27, Frisco ISD Career and Technical Education Center.
 
-Built with Next.js (App Router), TypeScript, three.js for the 3D model and Motion for the animations. The look (night on the lunar surface: near-black navy, one mint accent, tight bold lettering, small mono labels) is set by the tokens at the top of `app/globals.css`. The fonts are Inter Tight and IBM Plex Mono, bundled with the site. The pages are static; the only server code is the small room-chat endpoint. It runs on Vercel's Hobby plan.
+Built with Next.js (App Router), TypeScript, three.js for the 3D model and Motion for the animations. The look is retro art deco with a high-tech edge: charcoal paper with grain, cream ink and ochre, Aubrey capitals for headings, Josefin Sans for text and IBM Plex Mono for small labels. All fonts are bundled through `@fontsource`, so the build needs no network access.
 
 ## Put it on Vercel
 
@@ -69,3 +69,12 @@ npm run typecheck  # TypeScript check
 npm test           # unit tests (CAD decoder, room picking, chat answers)
 npm run build      # the same build Vercel runs
 ```
+
+
+## The ticket, the punch and the newspaper switch
+
+- **Front page**: `components/Ticket.tsx` draws the home page as a one-way train ticket to the Moon. "The Lunar Line", "Hotel Aether" and the ticket number are theme flavor, not project facts. The four fields at the bottom are real project facts; edit them in `FIELDS` at the top of that file.
+- **Hole punch**: pressing "Board: the habitat" punches the ticket three times and then starts the page switch.
+- **Page switch**: `components/GazetteTransition.tsx` catches clicks on links between the seven pages and plays a camera move across one newspaper sheet, "The Aether Gazette" (about 1.15 seconds; change `GAZETTE_MS` in `lib/gazette.ts`). Headlines live in `content/gazette.ts`. When you add a page (for example Portfolio), add a story there too, or links to it will switch without the newspaper.
+- Visitors who ask their device for reduced motion get neither animation; links simply open.
+- **Pictures**: `public/assets/scene-*.jpg` are poster-style pictures made from our own CAD with `tools/retro_poster.py`.

@@ -113,17 +113,17 @@ function Bench({ selected, onPick }: { selected: string | null; onPick: (id: str
         <rect x="170" y="374" width="22" height="10" rx="2" fill="#f2c94c" />
         <circle cx="181" cy="240" r="4" fill="#52e07a" filter="url(#bb-glow)" />
         <rect x="160" y="320" width="34" height="22" rx="2" fill="#9aa3b8" />
-        <text x="167" y="262" className="bb-label" fill="#cfd6e6">
+        <text x="167" y="262" className="bb-label" fill="#e2d5ba">
           MB102
         </text>
         <text x="171" y="222" className="bb-tiny" fill="#f2c94c">
           5V
         </text>
         <rect x="22" y="268" width="52" height="44" rx="6" fill="#15171d" stroke="#3a4152" />
-        <text x="30" y="294" className="bb-label" fill="#cfd6e6">
+        <text x="30" y="294" className="bb-label" fill="#e2d5ba">
           9 V
         </text>
-        <text x="20" y="330" className="bb-tiny" fill="#a9a6c4">
+        <text x="20" y="330" className="bb-tiny" fill="#a79d8a">
           wall adapter
         </text>
       </PartGroup>
@@ -156,7 +156,7 @@ function Bench({ selected, onPick }: { selected: string | null; onPick: (id: str
             </text>
           </g>
         ))}
-        <text x="430" y="548" className="bb-tiny" fill="#a9a6c4">
+        <text x="430" y="548" className="bb-tiny" fill="#a79d8a">
           38 pins · beside the board
         </text>
       </PartGroup>
@@ -167,7 +167,7 @@ function Bench({ selected, onPick }: { selected: string | null; onPick: (id: str
         <rect x="708" y="486" width="80" height="44" rx="2" fill="#0b1830" />
         <path d="M716 518 l12 -14 l10 8 l14 -18 l12 12 l12 -6" fill="none" stroke="#86d4ff" strokeWidth="1.6" />
         <rect x="688" y="540" width="120" height="8" rx="3" fill="#8a93a8" />
-        <text x="722" y="566" className="bb-label" fill="#cfd6e6">
+        <text x="722" y="566" className="bb-label" fill="#e2d5ba">
           Laptop
         </text>
       </PartGroup>
@@ -178,10 +178,10 @@ function Bench({ selected, onPick }: { selected: string | null; onPick: (id: str
         {Array.from({ length: 13 }, (_, i) => (
           <rect key={i} x={452 + i * 28} y="64" width="16" height="16" rx="2" className="bb-pixel" style={{ animationDelay: `${i * 0.12}s` }} />
         ))}
-        <text x="600" y="48" className="bb-label" fill="#cfd6e6">
+        <text x="600" y="48" className="bb-label" fill="#e2d5ba">
           WS2812B strip → floor 2 loop
         </text>
-        <text x="826" y="76" className="bb-tiny" fill="#a9a6c4">
+        <text x="826" y="76" className="bb-tiny" fill="#a79d8a">
           DI ▸
         </text>
       </PartGroup>
@@ -193,7 +193,7 @@ function Bench({ selected, onPick }: { selected: string | null; onPick: (id: str
         {(["G", "V", "S"] as const).map((pin, i) => (
           <g key={pin}>
             <rect x="864" y={238 + i * 15} width="8" height="8" fill="#f4f4f0" />
-            <text x="878" y={246 + i * 15} className="bb-tiny" fill="#cfd6e6">
+            <text x="878" y={246 + i * 15} className="bb-tiny" fill="#e2d5ba">
               {pin}
             </text>
           </g>
@@ -202,10 +202,10 @@ function Bench({ selected, onPick }: { selected: string | null; onPick: (id: str
         <circle cx="900" cy="352" r="14" fill="#d9dde6" stroke="#8a93a8" />
         <circle cx="900" cy="352" r="4" fill="#8a93a8" />
         <path className="bb-mist" d="M 892 332 q 4 -8 0 -16 M 900 330 q 4 -9 0 -18 M 908 332 q 4 -8 0 -16" fill="none" stroke="#bfe8ff" strokeWidth="1.6" strokeLinecap="round" />
-        <text x="868" y="218" className="bb-label" fill="#cfd6e6">
+        <text x="868" y="218" className="bb-label" fill="#e2d5ba">
           Mist maker
         </text>
-        <text x="870" y="384" className="bb-tiny" fill="#a9a6c4">
+        <text x="870" y="384" className="bb-tiny" fill="#a79d8a">
           disc → airlock
         </text>
       </PartGroup>
@@ -219,10 +219,10 @@ function Bench({ selected, onPick }: { selected: string | null; onPick: (id: str
         {[208, 222, 236].map((x) => (
           <rect key={x} x={x - 1.5} y="106" width="3" height="8" fill="#d9b24a" />
         ))}
-        <text x="256" y="72" className="bb-label" fill="#cfd6e6">
+        <text x="256" y="72" className="bb-label" fill="#e2d5ba">
           DHT11
         </text>
-        <text x="256" y="88" className="bb-tiny" fill="#a9a6c4">
+        <text x="256" y="88" className="bb-tiny" fill="#a79d8a">
           → utility room
         </text>
       </PartGroup>
@@ -232,10 +232,10 @@ function Bench({ selected, onPick }: { selected: string | null; onPick: (id: str
         <rect x="862" y="478" width="84" height="54" rx="12" fill="#3b4254" stroke="#5a6278" />
         <circle cx="904" cy="505" r="15" fill="#20242e" stroke="#8a93a8" />
         <path className="bb-fan" d="M904 505 l0 -12 M904 505 l10 6 M904 505 l-10 6" stroke="#bfe8ff" strokeWidth="2.4" strokeLinecap="round" />
-        <text x="874" y="552" className="bb-label" fill="#cfd6e6">
+        <text x="874" y="552" className="bb-label" fill="#e2d5ba">
           Air pump
         </text>
-        <text x="866" y="568" className="bb-tiny" fill="#a9a6c4">
+        <text x="866" y="568" className="bb-tiny" fill="#a79d8a">
           → airlock
         </text>
         <rect x="596" y="424" width="88" height="24" rx="4" fill="none" stroke="#b48cff" strokeDasharray="4 4" />
@@ -302,18 +302,18 @@ function PartLocator({ part }: { part: WiringPart | null }) {
       const { model } = live;
 
       // display board, console tray and laptop
-      const board = new THREE.Mesh(own(new THREE.PlaneGeometry(609.6, 609.6)), own(new THREE.MeshStandardMaterial({ color: 0x0c1017, roughness: 1 })));
+      const board = new THREE.Mesh(own(new THREE.PlaneGeometry(609.6, 609.6)), own(new THREE.MeshStandardMaterial({ color: 0x1f1e1c, roughness: 1 })));
       board.position.set(300, 150.2, -6);
       const tray = new THREE.Mesh(own(new THREE.BoxGeometry(170, 56, 6)), own(new THREE.MeshStandardMaterial({ color: 0xe9e4d4 })));
       tray.position.set(...live.toCad(4.6, 10.4, 1));
-      const laptop = new THREE.Mesh(own(new THREE.BoxGeometry(46, 30, 4)), own(new THREE.MeshStandardMaterial({ color: 0xcfd6e2, emissive: 0x1c3a33, emissiveIntensity: 0.6 })));
+      const laptop = new THREE.Mesh(own(new THREE.BoxGeometry(46, 30, 4)), own(new THREE.MeshStandardMaterial({ color: 0xcfd6e2, emissive: 0x5a4320, emissiveIntensity: 0.6 })));
       laptop.position.set(...live.toCad(6.9, 10.6, 2));
       model.root.add(board, tray, laptop);
 
       // beacon: two rings and a pillar of light
       const ringGeometry = own(new THREE.RingGeometry(0.82, 1, 48));
       const rings = [0, 0.5].map((offset) => {
-        const material = own(new THREE.MeshBasicMaterial({ color: 0x62e3b3, transparent: true, opacity: 0, side: THREE.DoubleSide, depthTest: false, blending: THREE.AdditiveBlending }));
+        const material = own(new THREE.MeshBasicMaterial({ color: 0xe0a94e, transparent: true, opacity: 0, side: THREE.DoubleSide, depthTest: false, blending: THREE.AdditiveBlending }));
         const mesh = new THREE.Mesh(ringGeometry, material);
         mesh.renderOrder = 5;
         model.root.add(mesh);
