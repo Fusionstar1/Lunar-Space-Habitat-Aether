@@ -2,32 +2,29 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LAPTOP, SECTIONS, STOPS, type FlowColor, type Spot, type Stop } from "@/content/agentRun";
-import { loadHabitatModel } from "@/lib/habitatModel";
+import { ROOMS, roomAt } from "@/content/rooms";
+import { createRoomMarker, createStage, FLOOR_TOP_MM, MM_PER_M, placeLabels, WALL_MM, type Stage } from "@/lib/stage";
 import { StatusLabel } from "./StatusLabel";
 
 /**
  * The agent walkthrough: our concept video rebuilt as a live scene.
- * React owns which stop is showing; the three.js loop reads it from a ref
- * and eases the camera, layers, light and effects toward that stop.
+ * React owns which stop is showing; the stage reads it from a ref and eases
+ * the camera, layers, light and effects toward that stop.
+ * Clicking the model opens an exploded view with every room labeled.
  */
 
-const MM_PER_M = 50; // 1:20 model
-const PLAN_DEPTH_M = 9;
 const DEFAULT_SECONDS = 8;
 const MAX_RINGS = 12;
 const PARTICLES_PER_FLOW = 16;
 const MAX_FLOWS = 8;
+const BEAM_STEPS = 14;
 const FETCH_TIMEOUT_MS = 20_000;
+const EXPLODE = { floor2Lift: 400, crownLift: 760, distance: 3300, focusZ: 360 } as const;
 
 const FLOW_COLORS: Record<FlowColor, number> = { fresh: 0x6ea8ff, stale: 0xffb45c, oxygen: 0x6ee7a0, signal: 0xffffff };
 const RING_Z = [1, 9, 150] as const;
 const FLOW_Z = [14, 70, 205] as const;
 const FOCUS_Z = [0, 40, 180] as const;
-
-/** Plan meters to CAD millimeters (CAD y runs from the open front to the back wall). */
-function toCad(spot: Spot, heights: readonly [number, number, number]): [number, number, number] {
-  return [spot.x * MM_PER_M, (PLAN_DEPTH_M - spot.y) * MM_PER_M, heights[spot.floor]];
-}
 
 function flowsFor(stop: Stop) {
   const flows = [...(stop.flows ?? [])];
@@ -38,9 +35,12 @@ function flowsFor(stop: Stop) {
 type LoadState = "loading" | "ready" | "failed";
 
 export function AgentRun() {
-  const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const stopRef = useRef(0);
+  const stageRef = useRef<Stage | null>(null);
+  const labelRefs = useRef(new Map<string, HTMLButtonElement>());
+  const live = useRef<{ stop: number; explore: boolean; pickedId: string | null }>({ stop: 0, explore: false, pickedId: null });
+  const [explore, setExplore] = useState(false);
+  const [pickedId, setPickedId] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -49,13 +49,39 @@ export function AgentRun() {
 
   const stop = STOPS[index] ?? STOPS[0]!;
   const seconds = stop.seconds ?? DEFAULT_SECONDS;
-  const autoplay = playing && !reduceMotion && loadState === "ready";
+  const autoplay = playing && !reduceMotion && !explore && loadState === "ready";
+  const picked = ROOMS.find((room) => room.id === pickedId) ?? null;
 
-  const go = useCallback((next: number) => setIndex(((next % STOPS.length) + STOPS.length) % STOPS.length), []);
+  const go = useCallback((next: number) => {
+    setIndex(((next % STOPS.length) + STOPS.length) % STOPS.length);
+    setPickedId(null); // a picked room belongs to the stop it was picked in
+  }, []);
+
+  const pickRoom = useCallback(
+    (roomId: string) => {
+      const room = ROOMS.find((item) => item.id === roomId);
+      if (!room) return;
+      const stopIndex = room.stop ? STOPS.findIndex((item) => item.title === room.stop) : -1;
+      if (stopIndex >= 0) go(stopIndex);
+      setPickedId(room.id);
+    },
+    [go],
+  );
 
   useEffect(() => {
-    stopRef.current = index;
-  }, [index]);
+    live.current = { stop: index, explore, pickedId };
+  }, [index, explore, pickedId]);
+
+  // Look down into the rooms when the exploded view opens.
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (stage && explore) stage.view.pitch = Math.max(stage.view.pitch, 0.9);
+  }, [explore]);
+
+  // Spin on its own only while the walkthrough is playing.
+  useEffect(() => {
+    if (stageRef.current) stageRef.current.view.autoRotate = autoplay;
+  }, [autoplay]);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -91,12 +117,10 @@ export function AgentRun() {
     return () => window.clearInterval(timer);
   }, [stop, reduceMotion]);
 
-  // The 3D scene. Built once; it follows stopRef.
+  // The 3D scene. Built once; it follows the `live` ref.
   useEffect(() => {
-    const box = boxRef.current;
     const canvas = canvasRef.current;
-    if (!box || !canvas) return;
-
+    if (!canvas) return;
     const abort = new AbortController();
     const timeout = window.setTimeout(() => abort.abort(), FETCH_TIMEOUT_MS);
     let disposed = false;
@@ -105,23 +129,13 @@ export function AgentRun() {
     (async () => {
       const THREE = await import("three");
       if (disposed) return;
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setClearColor(0x000000, 1);
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(30, 1.4, 10, 12000);
-      const sky = new THREE.HemisphereLight(0xffffff, 0x70757f, 2.2);
-      const sun = new THREE.DirectionalLight(0xffffff, 1.1);
-      sun.position.set(-500, 900, 700);
-      scene.add(sky, sun);
-
-      const model = await loadHabitatModel(THREE, abort.signal);
+      const stage = await createStage(THREE, canvas, abort.signal);
       if (disposed) {
-        model.dispose();
-        renderer.dispose();
+        stage.dispose();
         return;
       }
-      scene.add(model.root);
+      stageRef.current = stage;
+      const { model, sky, sun } = stage;
       const owned: { dispose(): void }[] = [];
       const own = <T extends { dispose(): void }>(item: T): T => {
         owned.push(item);
@@ -134,7 +148,7 @@ export function AgentRun() {
       const boardEdge = new THREE.LineSegments(own(new THREE.EdgesGeometry(board.geometry)), own(new THREE.LineBasicMaterial({ color: 0x2f5fa8 })));
       boardEdge.position.copy(board.position);
       const laptop = new THREE.Mesh(own(new THREE.BoxGeometry(46, 30, 4)), own(new THREE.MeshStandardMaterial({ color: 0xcfd6e2, emissive: 0x2f5fa8, emissiveIntensity: 0.6 })));
-      laptop.position.set(...toCad(LAPTOP, [2, 2, 2]));
+      laptop.position.set(...stage.toCad(LAPTOP.x, LAPTOP.y, 2));
       model.root.add(board, boardEdge, laptop);
 
       // Pulsing rings that mark the rooms a stop is about.
@@ -148,7 +162,7 @@ export function AgentRun() {
         return { mesh, material };
       });
 
-      // Particles that travel along air paths and the signal beam.
+      // Dots that travel along air paths and the signal beam, a faint line under them, and an arrowhead where each one ends.
       const particleCount = MAX_FLOWS * PARTICLES_PER_FLOW;
       const particlePositions = new Float32Array(particleCount * 3);
       const particleColors = new Float32Array(particleCount * 3);
@@ -158,216 +172,179 @@ export function AgentRun() {
       const particles = new THREE.Points(particleGeometry, own(new THREE.PointsMaterial({ size: 11, vertexColors: true, transparent: true, opacity: 0.95, depthTest: false, blending: THREE.AdditiveBlending })));
       particles.renderOrder = 6;
       particles.frustumCulled = false;
-      model.root.add(particles);
 
-      // Faint guide lines under the particles so the route reads even between dots.
+      const maxSegments = MAX_FLOWS * BEAM_STEPS;
+      const linePositions = new Float32Array(maxSegments * 6);
+      const lineColors = new Float32Array(maxSegments * 6);
       const lineGeometry = own(new THREE.BufferGeometry());
-      const lines = new THREE.LineSegments(lineGeometry, own(new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.35, depthTest: false })));
+      lineGeometry.setAttribute("position", new THREE.BufferAttribute(linePositions, 3));
+      lineGeometry.setAttribute("color", new THREE.BufferAttribute(lineColors, 3));
+      const lines = new THREE.LineSegments(lineGeometry, own(new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.4, depthTest: false })));
       lines.renderOrder = 4;
       lines.frustumCulled = false;
-      model.root.add(lines);
 
-      interface Route {
-        points: [number, number, number][];
-        lengths: number[];
-        total: number;
-      }
-      let routes: Route[] = [];
-      let activeStop = -1;
-
-      const buildRoutes = (current: Stop) => {
-        const color = new THREE.Color();
-        const segments: number[] = [];
-        const segmentColors: number[] = [];
-        routes = flowsFor(current).map((flow, flowIndex) => {
-          let points = flow.path.map((spot) => toCad(spot, FLOW_Z));
-          if (flow.color === "signal" && points.length === 2) {
-            // Arc the beam so it reads as a signal, not an air path.
-            const [a, b] = points as [[number, number, number], [number, number, number]];
-            const steps = 14;
-            points = Array.from({ length: steps + 1 }, (_, i) => {
-              const t = i / steps;
-              return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t + Math.sin(Math.PI * t) * 170] as [number, number, number];
-            });
-          }
-          const lengths: number[] = [];
-          let total = 0;
-          color.setHex(FLOW_COLORS[flow.color], THREE.SRGBColorSpace);
-          for (let i = 0; i < points.length - 1; i++) {
-            const a = points[i]!;
-            const b = points[i + 1]!;
-            const length = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
-            lengths.push(length);
-            total += length;
-            segments.push(...a, ...b);
-            segmentColors.push(color.r, color.g, color.b, color.r, color.g, color.b);
-          }
-          for (let p = 0; p < PARTICLES_PER_FLOW; p++) color.toArray(particleColors, (flowIndex * PARTICLES_PER_FLOW + p) * 3);
-          return { points, lengths, total };
-        });
-        lineGeometry.setAttribute("position", new THREE.Float32BufferAttribute(segments, 3));
-        lineGeometry.setAttribute("color", new THREE.Float32BufferAttribute(segmentColors, 3));
-        particleGeometry.attributes.color!.needsUpdate = true;
-        particleGeometry.setDrawRange(0, routes.length * PARTICLES_PER_FLOW);
-      };
-
-      const pointOn = (route: Route, fraction: number, out: Float32Array, offset: number) => {
-        let distance = fraction * route.total;
-        for (let i = 0; i < route.lengths.length; i++) {
-          const length = route.lengths[i]!;
-          if (distance <= length || i === route.lengths.length - 1) {
-            const t = length > 0 ? Math.min(1, distance / length) : 0;
-            const a = route.points[i]!;
-            const b = route.points[i + 1]!;
-            out[offset] = a[0] + (b[0] - a[0]) * t;
-            out[offset + 1] = a[1] + (b[1] - a[1]) * t;
-            out[offset + 2] = a[2] + (b[2] - a[2]) * t;
-            return;
-          }
-          distance -= length;
-        }
-      };
-
-      const resize = () => {
-        const width = canvas.clientWidth;
-        const height = canvas.clientHeight;
-        if (!width || !height) return;
-        renderer.setSize(width, height, false);
-        camera.aspect = width / height;
-        camera.updateProjectionMatrix();
-      };
-      const resizeObserver = new ResizeObserver(resize);
-      resizeObserver.observe(canvas);
-      resize();
-
-      // Only animate while the stage is on screen and the tab is visible.
-      let onScreen = true;
-      const visibility = new IntersectionObserver((entries) => {
-        onScreen = entries[0]?.isIntersecting ?? true;
+      const coneGeometry = own(new THREE.ConeGeometry(7, 20, 12));
+      const arrows = Array.from({ length: MAX_FLOWS }, () => {
+        const mesh = new THREE.Mesh(coneGeometry, own(new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false })));
+        mesh.renderOrder = 7;
+        mesh.visible = false;
+        model.root.add(mesh);
+        return mesh;
       });
-      visibility.observe(box);
+      model.root.add(particles, lines);
+      const pickedMarker = createRoomMarker(stage, 0x6ea8ff, 3);
 
-      let dragging = false;
-      let lastX = 0;
-      let yaw = -0.7;
-      const onDown = (event: PointerEvent) => {
-        dragging = true;
-        lastX = event.clientX;
-        canvas.setPointerCapture(event.pointerId);
-      };
-      const onMove = (event: PointerEvent) => {
-        if (!dragging) return;
-        yaw -= (event.clientX - lastX) * 0.008;
-        lastX = event.clientX;
-      };
-      const onUp = () => {
-        dragging = false;
-      };
-      canvas.addEventListener("pointerdown", onDown);
-      canvas.addEventListener("pointermove", onMove);
-      canvas.addEventListener("pointerup", onUp);
-      canvas.addEventListener("pointercancel", onUp);
+      const spotToCad = (spot: Spot, heights: readonly [number, number, number]): [number, number, number] =>
+        stage.toCad(spot.x, spot.y, heights[spot.floor] + (spot.floor === 2 ? stage.current.floor2Lift : 0));
 
-      const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-      const target = new THREE.Vector3(0, 150, 0);
-      const wanted = new THREE.Vector3();
+      type Vec = [number, number, number];
+      const up = new THREE.Vector3(0, 1, 0);
+      const direction = new THREE.Vector3();
+      const color = new THREE.Color();
       const moods = {
         day: { color: new THREE.Color(0xffffff), level: 2.2 },
         evening: { color: new THREE.Color(0xffc98a), level: 1.9 },
         night: { color: new THREE.Color(0x7f9dff), level: 0.95 },
       };
-      const moodColor = new THREE.Color();
-      let distance = 2200;
-      let floor2Opacity = 1;
-      let crownOpacity = 1;
-      let previous = performance.now();
-      let clock = 0;
-      let frame = 0;
 
-      const draw = (now: number) => {
-        frame = requestAnimationFrame(draw);
-        const dt = Math.min((now - previous) / 1000, 0.1);
-        previous = now;
-        if (!onScreen || document.hidden) return;
-        const calm = still.matches;
-        clock += dt;
-        const current = STOPS[stopRef.current] ?? STOPS[0]!;
-        if (activeStop !== stopRef.current) {
-          activeStop = stopRef.current;
-          buildRoutes(current);
+      /** Route points for one flow, rebuilt every frame so they ride with a lifted floor. */
+      const routePoints = (flow: ReturnType<typeof flowsFor>[number]): Vec[] => {
+        const points = flow.path.map((spot) => spotToCad(spot, FLOW_Z));
+        const [a, b] = points;
+        if (flow.color !== "signal" || points.length !== 2 || !a || !b) return points;
+        // Arc the beam so it reads as a signal, not an air path.
+        return Array.from({ length: BEAM_STEPS + 1 }, (_, i) => {
+          const t = i / BEAM_STEPS;
+          return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t + Math.sin(Math.PI * t) * 170] as Vec;
+        });
+      };
+
+      stage.onClick = (hit) => {
+        if (!live.current.explore) {
+          setExplore(true);
+          return;
         }
-        const ease = calm ? 1 : Math.min(1, dt * 2.6);
+        const room = hit ? roomAt(hit.floor, hit.x, hit.y) : undefined;
+        if (room) pickRoom(room.id);
+      };
+      stage.onHover = (hit) => {
+        canvas.style.cursor = hit ? "pointer" : "grab";
+      };
 
-        // Layers: lift and fade whatever sits above the floor this stop is about.
-        const wantFloor2 = current.level === "floor1" ? 0 : 1;
-        const wantCrown = current.level === "all" ? 1 : 0;
-        floor2Opacity += (wantFloor2 - floor2Opacity) * ease;
-        crownOpacity += (wantCrown - crownOpacity) * ease;
-        model.setLayerOpacity("floor2", floor2Opacity);
-        model.setLayerOpacity("crown", crownOpacity);
-        model.floor2.position.z = (1 - floor2Opacity) * 220;
-        model.crown.position.z = (1 - crownOpacity) * 260 + (1 - floor2Opacity) * 220;
+      stage.onFrame = (dt, clock, calm) => {
+        const { stop: stopIndex, explore: exploring, pickedId: selectedId } = live.current;
+        const current = STOPS[stopIndex] ?? STOPS[0]!;
+        const { view } = stage;
+
+        // Layers: exploded shows everything apart; otherwise lift and fade what sits above the stop's floor.
+        if (exploring) {
+          Object.assign(view, { floor2Lift: EXPLODE.floor2Lift, crownLift: EXPLODE.crownLift, floor2Opacity: 1, crownOpacity: 1 });
+          view.distance = EXPLODE.distance;
+          view.focus = { x: 6, y: 4.5, z: EXPLODE.focusZ };
+        } else {
+          Object.assign(view, {
+            floor2Lift: current.level === "floor1" ? 220 : 0,
+            crownLift: current.level === "all" ? 0 : current.level === "floor2" ? 260 : 480,
+            floor2Opacity: current.level === "floor1" ? 0 : 1,
+            crownOpacity: current.level === "all" ? 1 : 0,
+          });
+          view.distance = current.distance;
+          view.focus = { x: current.focus.x, y: current.focus.y, z: FOCUS_Z[current.focus.floor] };
+        }
 
         // Light mood.
         let mood = current.mood ?? "day";
         if (mood === "cycle") mood = (["day", "evening", "night"] as const)[Math.floor((clock / 2.6) % 3)] ?? "day";
-        const moodTarget = moods[mood];
-        moodColor.copy(sky.color).lerp(moodTarget.color, calm ? 1 : Math.min(1, dt * 2));
-        sky.color.copy(moodColor);
-        sky.intensity += (moodTarget.level - sky.intensity) * (calm ? 1 : Math.min(1, dt * 2));
+        const blend = calm ? 1 : Math.min(1, dt * 2);
+        sky.color.lerp(moods[mood].color, blend);
+        sky.intensity += (moods[mood].level - sky.intensity) * blend;
         sun.intensity = sky.intensity * 0.5;
-
-        // Camera: orbit slowly around the stop's focus.
-        const [fx, fy, fz] = toCad(current.focus, FOCUS_Z);
-        wanted.set(fx - 300, fz, -fy + 225);
-        target.lerp(wanted, ease);
-        distance += (current.distance - distance) * ease;
-        if (!dragging && !calm) yaw += dt * 0.16;
-        const elevation = 0.62;
-        camera.position.set(target.x + Math.sin(yaw) * Math.cos(elevation) * distance, target.y + Math.sin(elevation) * distance, target.z + Math.cos(yaw) * Math.cos(elevation) * distance);
-        camera.lookAt(target);
 
         // Rings.
         const spots = current.rings ?? [];
         rings.forEach((ring, i) => {
           const spot = spots[i];
-          if (!spot) {
-            ring.mesh.visible = false;
-            return;
-          }
+          ring.mesh.visible = spot !== undefined;
+          if (!spot) return;
           const phase = calm ? 0.5 : (clock * 0.55 + i * 0.27) % 1;
           const radius = (spot.r ?? 1) * MM_PER_M * (0.55 + phase * 0.6);
-          ring.mesh.visible = true;
-          ring.mesh.position.set(...toCad(spot, RING_Z));
+          ring.mesh.position.set(...spotToCad(spot, RING_Z));
           ring.mesh.scale.set(radius, radius, 1);
           ring.material.opacity = calm ? 0.8 : Math.sin(Math.PI * phase) * 0.9;
         });
 
-        // Particles.
-        routes.forEach((route, r) => {
+        // Flows: line, moving dots and an arrowhead at the destination.
+        const flows = flowsFor(current);
+        let segment = 0;
+        arrows.forEach((arrow) => (arrow.visible = false));
+        flows.forEach((flow, f) => {
+          const points = routePoints(flow);
+          const lengths: number[] = [];
+          let total = 0;
+          color.setHex(FLOW_COLORS[flow.color], THREE.SRGBColorSpace);
+          for (let i = 0; i < points.length - 1 && segment < maxSegments; i++, segment++) {
+            const a = points[i]!;
+            const b = points[i + 1]!;
+            const length = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+            lengths.push(length);
+            total += length;
+            linePositions.set([...a, ...b], segment * 6);
+            lineColors.set([color.r, color.g, color.b, color.r, color.g, color.b], segment * 6);
+          }
           for (let p = 0; p < PARTICLES_PER_FLOW; p++) {
-            const fraction = calm ? p / PARTICLES_PER_FLOW : (clock * 0.22 + p / PARTICLES_PER_FLOW) % 1;
-            pointOn(route, fraction, particlePositions, (r * PARTICLES_PER_FLOW + p) * 3);
+            const offset = (f * PARTICLES_PER_FLOW + p) * 3;
+            color.toArray(particleColors, offset);
+            let distance = (calm ? p / PARTICLES_PER_FLOW : (clock * 0.22 + p / PARTICLES_PER_FLOW) % 1) * total;
+            for (let i = 0; i < lengths.length; i++) {
+              const length = lengths[i]!;
+              if (distance <= length || i === lengths.length - 1) {
+                const t = length > 0 ? Math.min(1, distance / length) : 0;
+                const a = points[i]!;
+                const b = points[i + 1]!;
+                particlePositions.set([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], offset);
+                break;
+              }
+              distance -= length;
+            }
+          }
+          const end = points[points.length - 1];
+          const before = points[points.length - 2];
+          const arrow = arrows[f];
+          if (end && before && arrow) {
+            direction.set(end[0] - before[0], end[1] - before[1], end[2] - before[2]).normalize();
+            arrow.visible = true;
+            arrow.position.set(end[0], end[1], end[2]);
+            arrow.quaternion.setFromUnitVectors(up, direction);
+            (arrow.material as import("three").MeshBasicMaterial).color.copy(color);
           }
         });
-        particleGeometry.attributes.position!.needsUpdate = true;
+        lineGeometry.setDrawRange(0, segment * 2);
+        particleGeometry.setDrawRange(0, flows.length * PARTICLES_PER_FLOW);
+        for (const name of ["position", "color"] as const) {
+          lineGeometry.attributes[name]!.needsUpdate = true;
+          particleGeometry.attributes[name]!.needsUpdate = true;
+        }
 
-        renderer.render(scene, camera);
+        // Exploded view: mark the picked room and label every room.
+        pickedMarker.show(exploring ? (ROOMS.find((room) => room.id === selectedId) ?? null) : null);
+        // The picked room first, then rooms the agent has a stop for, so those labels win when space is tight.
+        const ordered = [...ROOMS].sort((a, b) => Number(b.id === selectedId) - Number(a.id === selectedId) || Number(Boolean(b.stop)) - Number(Boolean(a.stop)));
+        placeLabels(
+          ordered.flatMap((room) => {
+            const element = labelRefs.current.get(room.id);
+            if (!element) return [];
+            const lift = room.floor === 2 ? stage.current.floor2Lift : 0;
+            return [{ element, point: exploring ? stage.project(room.label.x, room.label.y, FLOOR_TOP_MM[room.floor] + WALL_MM + 14 + lift) : null }];
+          }),
+        );
       };
 
       cleanup = () => {
-        cancelAnimationFrame(frame);
-        resizeObserver.disconnect();
-        visibility.disconnect();
-        canvas.removeEventListener("pointerdown", onDown);
-        canvas.removeEventListener("pointermove", onMove);
-        canvas.removeEventListener("pointerup", onUp);
-        canvas.removeEventListener("pointercancel", onUp);
+        stageRef.current = null;
+        pickedMarker.dispose();
         owned.forEach((item) => item.dispose());
-        model.dispose();
-        renderer.dispose();
+        stage.dispose();
       };
-      frame = requestAnimationFrame(draw);
       setLoadState("ready");
     })()
       .catch((error: unknown) => {
@@ -384,19 +361,54 @@ export function AgentRun() {
       window.clearTimeout(timeout);
       cleanup?.();
     };
-  }, []);
+  }, [pickRoom]);
+
+  const leaveExplore = () => {
+    setExplore(false);
+    setPickedId(null);
+  };
 
   const codeDone = typed >= stop.code.length;
 
   return (
     <section className="run" aria-label="Agent walkthrough">
       <div className="run-stage">
-        <div ref={boxRef} className="run-canvas">
-          <canvas ref={canvasRef} aria-label="The habitat model turning while the walkthrough plays. Drag to turn it yourself." />
+        <div className="run-canvas">
+          <canvas ref={canvasRef} aria-label="The habitat model turning while the walkthrough plays. Drag to turn it in any direction. Click it to open the exploded view." />
+          <div className="stage-labels">
+            {ROOMS.map((room) => (
+              <button
+                key={room.id}
+                type="button"
+                tabIndex={explore ? 0 : -1}
+                className={`stage-label${room.id === pickedId ? " is-on" : ""}`}
+                ref={(element) => {
+                  if (element) labelRefs.current.set(room.id, element);
+                  else labelRefs.current.delete(room.id);
+                }}
+                onClick={() => pickRoom(room.id)}
+              >
+                {room.name}
+              </button>
+            ))}
+          </div>
+          <div className="run-tools">
+            <div className="segmented" role="group" aria-label="Model view">
+              <button type="button" aria-pressed={explore} onClick={() => (explore ? leaveExplore() : setExplore(true))}>
+                {explore ? "Close exploded view" : "Explode the model"}
+              </button>
+              <button type="button" aria-label="Zoom in" onClick={() => stageRef.current?.zoomBy(0.8)}>
+                +
+              </button>
+              <button type="button" aria-label="Zoom out" onClick={() => stageRef.current?.zoomBy(1.25)}>
+                −
+              </button>
+            </div>
+          </div>
           <p className="run-tag">Concept simulation · Planned behavior · Illustrative values</p>
           {loadState === "loading" ? <p className="viewer-msg">Loading the habitat…</p> : null}
           {loadState === "failed" ? <p className="viewer-msg">The 3D view could not start in this browser. The walkthrough text still works with the buttons below.</p> : null}
-          <div className="run-code" aria-hidden="true">
+          <div className={`run-code${explore ? " is-hidden" : ""}`} aria-hidden="true">
             <span className="run-code-head">Agent code · Python · planned</span>
             <pre>
               {stop.code.slice(0, typed)}
@@ -410,6 +422,19 @@ export function AgentRun() {
           <p className="run-section">
             {stop.section} · {index + 1} of {STOPS.length}
           </p>
+          {explore ? (
+            <div className="run-picked">
+              <span className="run-label">Exploded view</span>
+              {picked ? (
+                <p>
+                  <strong>{picked.name}.</strong> {picked.purpose}
+                  {picked.stop ? null : " The agent has no stop of its own here."}
+                </p>
+              ) : (
+                <p>Click a room or its label. The arrows and rings show where the agent is acting in this stop.</p>
+              )}
+            </div>
+          ) : null}
           <div className="run-body" key={index}>
             <h3>{stop.title}</h3>
             <p className="run-sentence">{stop.sentence}</p>
@@ -459,8 +484,19 @@ export function AgentRun() {
         <button type="button" className="button" onClick={() => go(index - 1)}>
           Back
         </button>
-        <button type="button" className="button primary" onClick={() => setPlaying((value) => !value)} aria-pressed={playing} disabled={reduceMotion}>
-          {playing && !reduceMotion ? "Pause" : "Play"}
+        <button
+          type="button"
+          className="button primary"
+          onClick={() => {
+            if (explore) {
+              leaveExplore();
+              setPlaying(true);
+            } else setPlaying((value) => !value);
+          }}
+          aria-pressed={autoplay}
+          disabled={reduceMotion}
+        >
+          {autoplay ? "Pause" : "Play"}
         </button>
         <button type="button" className="button" onClick={() => go(index + 1)}>
           Next

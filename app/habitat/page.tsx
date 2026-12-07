@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { DataTable } from "@/components/DataTable";
-import { HabitatViewer } from "@/components/HabitatViewer";
+import { HabitatExplorer } from "@/components/HabitatExplorer";
 import { PageIntro } from "@/components/PageIntro";
 import { StatusLabel } from "@/components/StatusLabel";
 import { FLOOR1_NEXT, FLOOR1_ROOMS, FLOOR2_ROOMS, GREENHOUSE_ZONES, MODEL_FACTS, OPEN_ITEMS, REVISION_LOG, V2_FEATURES, VERSION_HISTORY } from "@/content/habitat";
@@ -17,7 +17,7 @@ export default function HabitatPage() {
         </p>
       </PageIntro>
 
-      <HabitatViewer />
+      <HabitatExplorer />
 
       <h2>What changed since our design review</h2>
       <DataTable caption="Revision log, version 1 to version 2" columns={["", "Version 1", "Version 2"]} rows={REVISION_LOG.map((r) => [<strong key="t">{r.topic}</strong>, r.before, r.after])} />

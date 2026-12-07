@@ -114,9 +114,9 @@ figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
 .run { margin: 22px 0 8px; }
 .run-stage { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); border: 1px solid var(--line); background: #000; }
 .run-canvas { position: relative; min-height: 520px; overflow: hidden; }
-.run-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.run-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .run-canvas::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.6) 100%); }
-.run-tag { position: absolute; z-index: 2; top: 12px; left: 14px; right: 14px; margin: 0; max-width: none; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.run-tag { position: absolute; z-index: 2; top: 12px; left: 14px; right: 14px; pointer-events: none; margin: 0; max-width: none; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
 .run-code { position: absolute; z-index: 2; left: 14px; bottom: 14px; width: min(360px, calc(100% - 28px)); padding: 10px 12px; background: rgba(6, 9, 14, 0.82); border: 1px solid var(--line); border-left: 2px solid var(--blue); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.78rem; line-height: 1.5; }
 .run-code-head { display: block; font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; font-family: var(--font-body); }
 .run-code pre { margin: 0; min-height: 4.5em; white-space: pre-wrap; overflow-wrap: anywhere; color: #dfe6f3; font: inherit; }
@@ -159,3 +159,46 @@ figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
   .run-sections { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .run-body, .run-caret, .run-progress span.is-running { animation: none; } }
+
+/* interactive model: shared by the Habitat explorer and the agent walkthrough */
+.explorer { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); border: 1px solid var(--line); background: #000; margin: 22px 0 8px; }
+.explorer-stage { position: relative; min-height: 560px; overflow: hidden; }
+.explorer-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.explorer-panel { border-left: 1px solid var(--line); background: var(--panel); padding: 18px 20px; min-width: 0; max-height: 620px; overflow-y: auto; }
+.panel-body { animation: run-in 0.4s ease both; }
+.panel-body h3 { margin: 0 0 4px; font-size: 1.4rem; }
+.panel-body p { margin: 0 0 12px; max-width: none; font-size: 0.97rem; }
+.panel-meta { color: var(--muted); font-size: 0.85rem !important; }
+.panel-back { font: inherit; font-size: 0.85rem; color: var(--blue); background: none; border: 0; padding: 0; margin: 0 0 10px; cursor: pointer; }
+.panel-back:hover { color: #fff; }
+.room-list { list-style: none; padding: 0; margin: 0 0 12px; max-width: none; }
+.room-list li { margin: 0; border-top: 1px solid var(--line); }
+.room-list button { display: grid; gap: 2px; width: 100%; text-align: left; font: inherit; font-size: 0.92rem; color: var(--text); background: none; border: 0; padding: 10px 6px; cursor: pointer; }
+.room-list button:hover { background: rgba(110, 168, 255, 0.1); }
+.room-list strong { color: #fff; }
+.stage-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+.stage-label { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: auto; font: inherit; font-size: 0.72rem; line-height: 1.2; white-space: nowrap; color: #fff; background: rgba(6, 9, 14, 0.78); border: 1px solid var(--line); border-radius: 3px; padding: 3px 7px; cursor: pointer; will-change: transform; }
+.stage-label:hover, .stage-label.is-on { border-color: var(--blue); background: var(--blue-dim); }
+.stage-bar { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; pointer-events: none; }
+.segmented { display: flex; pointer-events: auto; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: rgba(6, 9, 14, 0.85); }
+.segmented button { font: inherit; font-size: 0.85rem; color: var(--muted); background: none; border: 0; border-right: 1px solid var(--line); padding: 7px 11px; cursor: pointer; min-width: 36px; }
+.segmented button:last-child { border-right: 0; }
+.segmented button:hover { color: #fff; }
+.segmented button[aria-pressed="true"] { color: #fff; background: var(--blue-dim); }
+@media (max-width: 860px) {
+  .explorer { grid-template-columns: 1fr; }
+  .explorer-stage { min-height: 0; aspect-ratio: 1 / 1; }
+  .explorer-panel { border-left: 0; border-top: 1px solid var(--line); max-height: none; }
+}
+
+.run-tools { position: absolute; z-index: 3; top: 36px; left: 12px; display: flex; pointer-events: none; }
+.run-code { transition: opacity 0.3s; pointer-events: none; }
+.run-code.is-hidden { opacity: 0; }
+.run-picked { border: 1px solid var(--blue-dim); background: rgba(47, 95, 168, 0.16); padding: 10px 12px; margin-bottom: 14px; }
+.run-picked p { margin: 0; max-width: none; font-size: 0.93rem; }
+@media (max-width: 860px) {
+  .run-canvas { position: relative; }
+  .run-canvas .stage-labels { bottom: auto; aspect-ratio: 1 / 1; }
+  .run-code.is-hidden { display: none; }
+}
+.run-canvas .stage-label { font-size: 0.66rem; padding: 2px 5px; }
