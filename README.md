@@ -75,6 +75,6 @@ npm run build      # the same build Vercel runs
 
 - **Front page**: `components/Ticket.tsx` draws the home page as a one-way train ticket to the Moon. "The Lunar Line", "Hotel Aether" and the ticket number are theme flavor, not project facts. The four fields at the bottom are real project facts; edit them in `FIELDS` at the top of that file.
 - **Hole punch**: pressing "Board: the habitat" punches the ticket three times and then starts the page switch.
-- **Page switch**: `components/GazetteTransition.tsx` catches clicks on links between the seven pages and plays a camera move across one newspaper sheet, "The Aether Gazette" (about 1.15 seconds; change `GAZETTE_MS` in `lib/gazette.ts`). Headlines live in `content/gazette.ts`. When you add a page (for example Portfolio), add a story there too, or links to it will switch without the newspaper.
+- **Page switch**: `components/GazetteTransition.tsx` catches clicks on links between the seven pages and plays a camera move across one newspaper sheet, "The Aether Gazette" (about 2 seconds; change `GAZETTE_MS` in `lib/gazette.ts`). Headlines and article text live in `content/gazette.ts` and restate facts from the site, so update them when the facts change. When you add a page (for example Portfolio), add a story there too, or links to it will switch without the newspaper.
 - Visitors who ask their device for reduced motion get neither animation; links simply open.
 - **Pictures**: `public/assets/scene-*.jpg` are poster-style pictures made from our own CAD with `tools/retro_poster.py`.
