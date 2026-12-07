@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AgentRun } from "@/components/AgentRun";
 import { DataTable } from "@/components/DataTable";
 import { PageIntro } from "@/components/PageIntro";
 import { StatusLabel } from "@/components/StatusLabel";
@@ -11,9 +12,11 @@ export default function AiPage() {
     <>
       <PageIntro title="AI & sound">
         <p>
-          We are building our own AI agent for the habitat. It learns as the astronauts use the house, so over time it becomes unique to that crew. This page describes the plan. The agent is not built yet.
+          We are building our own AI agent for the habitat. It learns as the astronauts use the house, so over time it becomes unique to that crew. The walkthrough below shows how it is meant to run, room by room. This is the plan; the agent is not built yet.
         </p>
       </PageIntro>
+
+      <AgentRun />
 
       <h2>The loop</h2>
       <ol>

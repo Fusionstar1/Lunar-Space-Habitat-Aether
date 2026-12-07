@@ -109,3 +109,53 @@ figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
 .people { list-style: none; padding: 0; }
 .people li { padding: 12px 0; border-bottom: 1px solid var(--line); }
 .people .name { font-family: var(--font-head); font-size: 1.15rem; color: #fff; display: block; }
+
+/* agent walkthrough */
+.run { margin: 22px 0 8px; }
+.run-stage { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); border: 1px solid var(--line); background: #000; }
+.run-canvas { position: relative; min-height: 520px; overflow: hidden; }
+.run-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.run-canvas::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.6) 100%); }
+.run-tag { position: absolute; z-index: 2; top: 12px; left: 14px; right: 14px; margin: 0; max-width: none; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.run-code { position: absolute; z-index: 2; left: 14px; bottom: 14px; width: min(360px, calc(100% - 28px)); padding: 10px 12px; background: rgba(6, 9, 14, 0.82); border: 1px solid var(--line); border-left: 2px solid var(--blue); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.78rem; line-height: 1.5; }
+.run-code-head { display: block; font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; font-family: var(--font-body); }
+.run-code pre { margin: 0; min-height: 4.5em; white-space: pre-wrap; overflow-wrap: anywhere; color: #dfe6f3; font: inherit; }
+.run-caret { display: inline-block; width: 7px; height: 1em; margin-left: 1px; vertical-align: -2px; background: var(--blue); animation: run-blink 0.8s steps(2) infinite; }
+.run-out { display: block; margin-top: 6px; color: #8fd6a8; opacity: 0; transition: opacity 0.4s; overflow-wrap: anywhere; }
+.run-out.is-on { opacity: 1; }
+.run-card { border-left: 1px solid var(--line); background: var(--panel); padding: 18px 20px; min-width: 0; }
+.run-section { margin: 0 0 10px; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--blue); }
+.run-body { animation: run-in 0.5s ease both; }
+.run-body h3 { margin: 0 0 8px; font-size: 1.45rem; }
+.run-body p { margin: 0 0 12px; max-width: none; font-size: 0.97rem; }
+.run-sentence { color: #fff; font-size: 1.05rem !important; }
+.run-label { display: block; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.run-points, .run-chips { list-style: none; padding: 0; margin: 0 0 12px; max-width: none; }
+.run-points li { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); margin: 0; font-size: 0.93rem; }
+.run-points strong { color: var(--blue); font-weight: 600; }
+.run-note { color: var(--muted); border-left: 2px solid var(--blue-dim); padding-left: 10px; font-size: 0.88rem !important; }
+.run-chips { display: flex; flex-wrap: wrap; gap: 6px; border-top: 1px solid var(--line); padding-top: 12px; }
+.run-chips li { margin: 0; font-size: 0.8rem; padding: 3px 8px; border: 1px solid var(--line); border-radius: 3px; display: flex; gap: 8px; align-items: center; }
+.run-progress { height: 2px; background: var(--line); }
+.run-progress span { display: block; height: 100%; width: 0; background: var(--blue); }
+.run-progress span.is-running { animation: run-fill linear forwards; }
+.run-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.run-sections { list-style: none; display: flex; flex-wrap: wrap; gap: 2px 4px; margin: 0 0 0 8px; padding: 0; max-width: none; }
+.run-sections li { margin: 0; }
+.run-sections button { font: inherit; font-size: 0.85rem; color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; padding: 6px 8px; cursor: pointer; }
+.run-sections button:hover { color: #fff; }
+.run-sections button[aria-current="step"] { color: #fff; border-bottom-color: var(--blue); }
+.run-footnote { color: var(--muted); font-size: 0.85rem; margin-top: 12px; max-width: 80ch; }
+@keyframes run-fill { from { width: 0; } to { width: 100%; } }
+@keyframes run-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes run-blink { 50% { opacity: 0; } }
+@media (max-width: 860px) {
+  .run-stage { grid-template-columns: 1fr; }
+  .run-canvas { min-height: 0; }
+  .run-canvas canvas { position: relative; inset: auto; display: block; height: auto; aspect-ratio: 1 / 1; }
+  .run-canvas::after { display: none; }
+  .run-code { position: static; width: auto; border-width: 1px 0 0; border-left: 2px solid var(--blue); }
+  .run-card { border-left: 0; border-top: 1px solid var(--line); min-height: 340px; }
+  .run-sections { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .run-body, .run-caret, .run-progress span.is-running { animation: none; } }
