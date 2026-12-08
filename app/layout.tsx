@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Ambient } from "@/components/Ambient";
 import { Cosmos } from "@/components/Cosmos";
 import { MotionProvider } from "@/components/motion";
 import { PageSwitch } from "@/components/PageSwitch";
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body>
         <Cosmos />
+        <Ambient />
         <MotionProvider>
           <SiteHeader />
           <ScrollProgress />

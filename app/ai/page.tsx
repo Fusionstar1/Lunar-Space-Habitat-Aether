@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AgentRun } from "@/components/AgentRun";
+import { CrewScan, CrewScanNotes } from "@/components/CrewScan";
 import { DataTable } from "@/components/DataTable";
 import { PageIntro } from "@/components/PageIntro";
 import { StatusLabel } from "@/components/StatusLabel";
@@ -33,6 +34,14 @@ export default function AiPage() {
           <strong>Learn.</strong> If the astronaut changes it back by hand, remember that for next time.
         </li>
       </ol>
+
+      <h2>Camera check-in</h2>
+      <p>
+        An idea we are exploring: small cameras in the shared rooms that read a few signals from a crew member’s face, as a fourth sense next to the check-in, body signals and the cabin. Pick a crew member to see what one camera would read and how the habitat would respond.
+      </p>
+      <CrewScan />
+      <CrewScanNotes />
+      <p className="note">This is an idea, not part of the build. No camera is in our electronics plan yet, the numbers in the demo are made up, and we have not tested any of it. Reading feelings from faces is disputed science, which is why the demo reports tiredness signs and change from normal instead of emotions.</p>
 
       <h2>Why the agent does not diagnose</h2>
       <p>We say this often, so here is the reason. Watching for change is a job a habitat can do well. Deciding what that change means for someone’s health is not.</p>

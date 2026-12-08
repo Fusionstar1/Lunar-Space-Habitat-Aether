@@ -245,8 +245,10 @@ export function Cosmos() {
   return (
     <div className="cosmos" aria-hidden="true">
       <div className="cosmos-deep" />
+      <div className="cosmos-light" />
       <canvas ref={canvasRef} />
       <div className="cosmos-grain" />
+      <div className="cosmos-speckle" />
     </div>
   );
 }

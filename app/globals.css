@@ -36,9 +36,9 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 
 /* ------------------------------------------------------------ sky */
 .cosmos { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60% 46% at 84% 4%, rgba(168, 70, 214, 0.26), transparent 70%), radial-gradient(52% 40% at 8% 34%, rgba(74, 62, 200, 0.2), transparent 72%), radial-gradient(70% 50% at 62% 96%, rgba(120, 44, 170, 0.24), transparent 70%), #07040f; }
 /* the real Milky Way (NASA Deep Star Map 2020), dimmed so the words stay easy to read */
-.cosmos-deep { position: absolute; inset: -4%; background: url("/assets/sky-deep.jpg") center / cover no-repeat; opacity: 0.6; mix-blend-mode: screen; }
+.cosmos-deep { position: absolute; inset: -4% -4% -24%; will-change: transform; background: url("/assets/sky-deep.jpg") center / cover no-repeat; opacity: 0.6; mix-blend-mode: screen; }
 .cosmos canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cosmos-grain { position: absolute; inset: 0; opacity: 0.07; mix-blend-mode: screen; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.cosmos-grain { position: absolute; inset: -120px; opacity: 0.2; mix-blend-mode: screen; animation: grain 0.9s steps(1) infinite; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
 /* ------------------------------------------------------------ type */
 h1, h2, h3 { font-family: var(--font-head); font-weight: 700; margin: 0; text-wrap: balance; }
@@ -466,3 +466,86 @@ html[data-switch="reveal"] main { transform: none; filter: none; transition: tra
 .decide b { display: block; font-family: var(--font-head); font-size: 1.08rem; letter-spacing: -0.02em; margin-bottom: 6px; }
 .decide span { display: block; font-size: 0.92rem; line-height: 1.5; color: #d9d2ea; }
 @media (max-width: 760px) { .decide { grid-template-columns: 1fr; } }
+
+/* ---- depth and light */
+/* film grain: the texture sits over the stars and flickers like film, so the sky is never flat */
+@keyframes grain { 0% { transform: translate(0, 0); } 17% { transform: translate(-46px, 28px); } 34% { transform: translate(34px, -52px); } 51% { transform: translate(-22px, -30px); } 68% { transform: translate(52px, 40px); } 85% { transform: translate(-58px, -12px); } }
+.frame::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.16; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+/* dynamic lighting: a soft glow that follows the cursor across the sky and across the top picture */
+.cosmos-light { position: absolute; left: 0; top: 0; width: 900px; height: 900px; border-radius: 50%; pointer-events: none; will-change: transform; mix-blend-mode: screen; background: radial-gradient(circle, rgba(224, 150, 255, 0.4) 0%, rgba(150, 115, 255, 0.18) 36%, rgba(98, 227, 179, 0.04) 55%, transparent 70%); transform: translate3d(60vw, -10vh, 0); }
+.frame::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(460px circle at var(--lx, 72%) var(--ly, 28%), rgba(240, 200, 255, 0.34), rgba(180, 135, 255, 0.12) 45%, transparent 70%); }
+.frame-image { will-change: transform; transform: scale(1.12); }
+@media (prefers-reduced-motion: reduce) { .cosmos-grain { animation: none; } .frame-image { transform: none; } }
+
+/* the speckled paper grain from the retro version, laid over the stars: coarse, high-contrast flecks, tinted lilac here */
+.cosmos-speckle { position: absolute; inset: -120px; pointer-events: none; opacity: 0.42; mix-blend-mode: screen; animation: grain 1.4s steps(1) infinite reverse; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .86 0 0 0 0 .78 0 0 0 0 1 0 0 0 9 -5.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)' opacity='.5'/%3E%3C/svg%3E"); }
+@media (prefers-reduced-motion: reduce) { .cosmos-speckle { animation: none; } }
+
+/* ---- camera check-in demo */
+.scan { margin: 22px 0 8px; border: 1px solid var(--line); border-radius: var(--radius-frame); background: rgba(17, 10, 32, 0.82); backdrop-filter: blur(10px); overflow: hidden; }
+.scan-top { display: grid; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid var(--line); }
+.scan-crew { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.scan-crew button { position: relative; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; isolation: isolate; }
+.scan-crew b { display: block; font-family: var(--font-head); font-size: 0.92rem; letter-spacing: -0.01em; }
+.scan-crew i { display: block; font-style: normal; font-size: 0.76rem; color: var(--muted); }
+.scan-pick { position: absolute; inset: -1px; z-index: -1; border-radius: 14px; border: 1px solid var(--accent); background: var(--accent-dim); }
+.scan-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--aurora); box-shadow: 0 0 10px var(--aurora); }
+.scan-dot[data-on="false"] { background: transparent; box-shadow: none; border: 1.5px solid var(--muted); }
+.scan-body { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); }
+.scan-view { position: relative; min-height: 470px; display: grid; place-items: center; overflow: hidden; border-right: 1px solid var(--line); background: radial-gradient(circle at 50% 45%, rgba(150, 90, 230, 0.28), transparent 62%), repeating-linear-gradient(0deg, transparent 0 23px, rgba(214, 190, 255, 0.05) 23px 24px), repeating-linear-gradient(90deg, transparent 0 23px, rgba(214, 190, 255, 0.05) 23px 24px); }
+.scan-zoom { width: min(78%, 330px); will-change: transform; }
+.scan-mask { display: block; width: 100%; height: auto; overflow: visible; }
+.scan-head { stroke: rgba(214, 190, 255, 0.7); stroke-width: 1.4; }
+.scan-mesh { fill: none; stroke: rgba(214, 190, 255, 0.22); stroke-width: 0.8; }
+.scan-nose { fill: none; stroke: rgba(255, 255, 255, 0.5); stroke-width: 1.4; stroke-linejoin: round; }
+.scan-region { fill: rgba(98, 227, 179, 0.08); stroke: rgba(98, 227, 179, 0.45); stroke-width: 1; transition: fill 0.2s, stroke 0.2s, filter 0.2s; }
+.scan-region.is-line { fill: none; stroke: rgba(255, 255, 255, 0.75); stroke-width: 1.6; stroke-linecap: round; }
+.scan-region.is-line circle { fill: rgba(255, 255, 255, 0.8); stroke: none; }
+.scan-region.is-line:last-of-type, .scan-region.is-line path[stroke-dasharray], .scan-region.is-line circle[stroke-dasharray] { stroke: rgba(214, 190, 255, 0.25); stroke-width: 1; fill: none; }
+.scan-region.is-on { fill: rgba(255, 143, 224, 0.3); stroke: #ff8fe0; filter: drop-shadow(0 0 6px #ff8fe0); }
+.scan-region.is-line.is-on { fill: none; stroke: #ff8fe0; stroke-width: 2.2; }
+.scan-region.is-line.is-on path[stroke-dasharray], .scan-region.is-line.is-on circle[stroke-dasharray] { stroke: #ff8fe0; stroke-width: 1.4; }
+.scan-point { fill: var(--aurora); opacity: 0; animation: scan-point 0.4s ease-out both; }
+@keyframes scan-point { from { opacity: 0; r: 6; } to { opacity: 0.9; r: 1.9; } }
+.scan-line { fill: rgba(98, 227, 179, 0.55); filter: drop-shadow(0 0 10px var(--aurora)); animation: scan-line 1.5s cubic-bezier(0.4, 0, 0.6, 1) both; }
+@keyframes scan-line { from { transform: translateY(10px); } to { transform: translateY(330px); } }
+.scan-off rect { fill: rgba(9, 5, 20, 0.92); stroke: var(--muted); stroke-width: 1; }
+.scan-off text { fill: var(--text); font: 500 15px var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.scan-corner { position: absolute; width: 22px; height: 22px; border: 2px solid var(--aurora); opacity: 0.8; }
+.scan-corner.is-tl { left: 16px; top: 16px; border-right: 0; border-bottom: 0; }
+.scan-corner.is-tr { right: 16px; top: 16px; border-left: 0; border-bottom: 0; }
+.scan-corner.is-bl { left: 16px; bottom: 16px; border-right: 0; border-top: 0; }
+.scan-corner.is-br { right: 16px; bottom: 16px; border-left: 0; border-top: 0; }
+.scan-tag { position: absolute; left: 50%; bottom: 20px; translate: -50% 0; white-space: nowrap; color: var(--aurora); }
+.scan-panel { padding: 22px 24px 24px; min-width: 0; }
+.scan-panel h3 { margin: 0; font-size: 1.5rem; }
+.scan-state { margin: 4px 0 14px; max-width: none; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--aurora); }
+.scan-state[data-level="changed"] { color: #ffb86b; }
+.scan-state[data-level="off"] { color: var(--muted); }
+.scan-list { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
+.scan-list li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 8px 4px; border-top: 1px solid var(--line); font-size: 0.95rem; cursor: default; outline-offset: -2px; }
+.scan-list li:hover { background: rgba(255, 143, 224, 0.07); }
+.scan-list b { font-family: var(--font-head); font-weight: 700; }
+.scan-list i { font-style: normal; font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+.scan-list li[data-level="changed"] b { color: #ffb86b; }
+.scan-list li[data-level="changed"] span::after { content: " ▲"; color: #ffb86b; font-size: 0.7em; }
+.scan-result { margin-top: 16px; }
+.scan-result p { margin: 0 0 12px; max-width: none; }
+.scan-result ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.95rem; }
+.scan-foot { margin: 0; max-width: none; padding: 12px 20px 14px; border-top: 1px solid var(--line); font-size: 0.82rem; color: var(--muted); }
+.scan-signals { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 12px 0 6px; }
+.scan-signals > div { padding: 14px 14px 13px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.scan-signals b { display: block; font-family: var(--font-head); font-size: 0.98rem; line-height: 1.2; }
+.scan-signals p { margin: 6px 0 8px; font-size: 0.86rem; line-height: 1.45; max-width: none; }
+.scan-signals span { display: block; font-size: 0.8rem; line-height: 1.4; color: var(--aurora); }
+.scan-signals > div:last-child span { color: #ffb86b; }
+@media (max-width: 900px) { .scan-signals { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) {
+  .scan-crew { grid-template-columns: 1fr 1fr; }
+  .scan-body { grid-template-columns: 1fr; }
+  .scan-view { min-height: 360px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .scan-zoom { width: min(62%, 240px); }
+  .scan-list li { grid-template-columns: 1fr auto; }
+  .scan-list i { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .scan-line, .scan-point { animation: none; opacity: 0.9; } .scan-line { display: none; } }

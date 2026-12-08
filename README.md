@@ -64,6 +64,10 @@ The two NASA files are large (about 320 MB and 165 MB) and are not in this repos
 
 `components/Cosmos.tsx` draws a dense field of stars, a steady stream of shooting stars and one far galaxy over `public/assets/sky-deep.jpg`, a dimmed crop of NASA's Deep Star Map 2020. The star count and shooting-star rate are chosen for looks. To calm it down, lower the star count or the shooting-star rate near the top of that file.
 
+## Depth and light
+
+`components/Ambient.tsx` gives the site its layers: the backdrop, the top picture and the picture strip move at different speeds as you scroll (parallax), and a soft glow follows the cursor across the sky and the top picture. The film grain over the stars is the `.cosmos-grain` rule in `app/globals.css`; lower its `opacity` for less texture. `.cosmos-speckle` is the coarser speckled grain carried over from the retro version. All of it is off for visitors who ask for reduced motion.
+
 ## Page switches
 
 `components/PageSwitch.tsx` and `lib/transition.ts`. Most pages use a star jump. Habitat opens through airlock doors, AI & Sound arrives on rings and level bars, Electronics powers on behind a rainbow light bar. To give another page its own switch, add a line to `KIND_BY_PATH` in `lib/transition.ts`. Visitors who ask their device for reduced motion get plain links.
