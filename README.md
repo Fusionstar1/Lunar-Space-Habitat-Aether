@@ -68,6 +68,10 @@ The two NASA files are large (about 320 MB and 165 MB) and are not in this repos
 
 `components/Ambient.tsx` gives the site its layers: the backdrop, the top picture and the picture strip move at different speeds as you scroll (parallax). The still grain over the stars is the `.cosmos-grain` rule in `app/globals.css`; lower its `opacity` for less texture. `.cosmos-speckle` is the coarser speckled grain carried over from the retro version. All of it is off for visitors who ask for reduced motion.
 
+## The home page map
+
+`components/DestinationMap.tsx` is the whole top of the home page: the title, then a map with the Moon and habitat at the bottom and the other pages as destinations above. To add a page (for example Portfolio), add one entry to `DESTINATIONS` with a position on the 1440 × 900 map, a picture and an icon. The Moon picture (`public/assets/moon-top.webp`) is made from NASA's Lunar Reconnaissance Orbiter color map. Links on the map always use the light-speed jump.
+
 ## Page switches
 
 `components/PageSwitch.tsx` and `lib/transition.ts`. Most pages use a star jump. Habitat opens through airlock doors, AI & Sound arrives on rings and level bars, Electronics powers on behind a rainbow light bar. To give another page its own switch, add a line to `KIND_BY_PATH` in `lib/transition.ts`. Visitors who ask their device for reduced motion get plain links.

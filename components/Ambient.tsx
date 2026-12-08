@@ -4,14 +4,15 @@ import { useEffect } from "react";
 
 /**
  * Depth for the whole site (parallax): the Milky Way backdrop, the picture at the top of each page and the
- * home picture strip move at different speeds as you scroll, so the page has layers.
+ * Moon and rings of the home map move at different speeds as you scroll, so the page has layers.
  * It writes transforms straight onto a handful of elements, only when the scroll position changed.
  * Nothing runs for visitors who ask for reduced motion.
  */
 
 const DEEP_SPEED = -0.06; // backdrop drifts up a little
 const PICTURE_SPEED = 0.16; // top pictures lag behind the page
-const STRIP_SPEED = -0.05; // the picture strip runs slightly ahead
+const MOON_SPEED = 0.16; // the Moon starts a little low and rises into place
+const RING_SPEED = 0.1; // the orbit rings lag behind the page
 
 export function Ambient() {
   useEffect(() => {
@@ -32,8 +33,11 @@ export function Ambient() {
       }
       const deep = document.querySelector<HTMLElement>(".cosmos-deep");
       if (deep) deep.style.transform = `translate3d(0, ${(scroll * DEEP_SPEED).toFixed(1)}px, 0)`;
-      const strip = document.querySelector<HTMLElement>(".glimpses");
-      if (strip) strip.style.translate = `0 ${(scroll * STRIP_SPEED).toFixed(1)}px`;
+      // on the home map the Moon rises a little faster than the page and the rings lag behind
+      const moon = document.querySelector<HTMLElement>(".dm-moon");
+      if (moon) moon.style.translate = `-50% ${(Math.max(0, 500 - scroll) * MOON_SPEED).toFixed(1)}px`;
+      const rings = document.querySelector<HTMLElement>(".dm-rings");
+      if (rings) rings.style.translate = `0 ${(scroll * RING_SPEED).toFixed(1)}px`;
     };
 
     frame = requestAnimationFrame(tick);

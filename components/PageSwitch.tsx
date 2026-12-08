@@ -128,13 +128,13 @@ export function PageSwitch() {
   const counter = useRef(0);
 
   const start = useCallback(
-    (href: string) => {
+    (href: string, forced?: SwitchKind) => {
       if (busy.current || !ROUTES.has(href) || href === window.location.pathname) return;
       busy.current = true;
       counter.current += 1;
       router.prefetch(href);
       setPhase("cover");
-      setJob({ id: counter.current, href, kind: switchKind(href), label: ROUTES.get(href) ?? "" });
+      setJob({ id: counter.current, href, kind: forced ?? switchKind(href), label: ROUTES.get(href) ?? "" });
     },
     [router],
   );
@@ -150,7 +150,8 @@ export function PageSwitch() {
       if (busy.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       event.preventDefault();
       event.stopPropagation();
-      start(url.pathname);
+      // a link can ask for the light-speed jump whatever its page usually gets (the home map does)
+      start(url.pathname, anchor.dataset.switch === "warp" ? "warp" : undefined);
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);

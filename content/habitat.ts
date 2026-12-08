@@ -69,6 +69,11 @@ export const V2_FEATURES: readonly Feature[] = [
     text: "A terraced white shell over the upper floor with an atrium skylight in the cap, and a stepped glass canopy over the greenhouse. With the roof on, the habitat is about 7 m tall (355 mm on the model).",
   },
   {
+    name: "Viewing glass",
+    status: "Proposed",
+    text: "The windows, the atrium skylight and the greenhouse canopy would use fused silica, or a related glass such as aluminosilicate, in layered panes. Fused silica stays clear and barely changes size through large temperature swings, which is why it is used for spacecraft windows. Pane thickness, the number of layers and radiation shielding are not designed yet.",
+  },
+  {
     name: "Night shell",
     status: "Concept",
     text: "A shell that closes over the top-floor glass at night. Its outer face carries solar panels, so it can also be used during parts of the day when needed, and it can be switched on and off. The mechanism and power numbers are not designed yet.",
@@ -127,7 +132,7 @@ export const OPEN_ITEMS: readonly string[] = [
   "The gym and new kitchen are in this site’s model as simple blocks. The print pieces, drawing sheets and furniture list still need the same update.",
   "Dust control inside the airlock, now that it opens to the hall.",
   "One bathroom for four crew on floor 2.",
-  "Pressure, shielding and structural loads for a glazed greenhouse on the floor-1 roof.",
+  "Pressure, shielding and structural loads for a glazed greenhouse on the floor-1 roof, including pane thickness for the fused silica glass.",
   "At 1:20 there is no room on the board for the regolith shell that version 1 had.",
   "Room sizes and the stair have not been checked against NASA-STD-3001 or lunar-gravity guidance.",
 ];
