@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { DataTable } from "@/components/DataTable";
 import { PageIntro } from "@/components/PageIntro";
+import { ResearchLibrary } from "@/components/ResearchLibrary";
+import { RESEARCH_DOCS } from "@/content/research";
 import { ARTICLES, CHALLENGE_ASKS, CONCEPTS, OTHER_PATENTS_REVIEWED, OTHER_PRODUCTS_REVIEWED, PATENTS, PRIOR_SOLUTIONS, REQUIREMENTS } from "@/content/problem";
 
 export const metadata: Metadata = { title: "Problem & Research" };
@@ -56,6 +58,12 @@ export default function ProblemPage() {
           <li key={article}>{article}</li>
         ))}
       </ul>
+
+      <h2>Our research documents</h2>
+      <p>
+        These are the actual documents from our engineering notebook, all {RESEARCH_DOCS.length} of them, in the order we worked through them. Open any one to read it page by page, or download it. Where we wrote a reflection on a step, it is under that step’s documents.
+      </p>
+      <ResearchLibrary />
     </>
   );
 }

@@ -16,6 +16,7 @@ export const NAV: readonly NavItem[] = [
   { href: "/ai", label: "AI & Sound" },
   { href: "/electronics", label: "Electronics" },
   { href: "/timeline", label: "Timeline" },
+  { href: "/coming-soon", label: "Coming soon" },
   { href: "/team", label: "Team" },
 ];
 

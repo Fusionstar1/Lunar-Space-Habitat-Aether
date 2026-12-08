@@ -1,0 +1,512 @@
+{
+ "gantt": {
+  "pages": [
+   [
+    1400,
+    1082
+   ]
+  ],
+  "download": "gantt.pdf"
+ },
+ "logo": {
+  "pages": [
+   [
+    1400,
+    1360
+   ]
+  ],
+  "download": "logo.pdf"
+ },
+ "norms": {
+  "pages": [
+   [
+    1400,
+    1812
+   ]
+  ],
+  "download": "norms.pdf"
+ },
+ "problems-50-sanjit": {
+  "pages": [
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ]
+  ],
+  "download": "problems-50-sanjit.pdf"
+ },
+ "problems-50-yasho": {
+  "pages": [
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ]
+  ],
+  "download": "problems-50-yasho.pdf"
+ },
+ "top-10-sanjit": {
+  "pages": [
+   [
+    1400,
+    1082
+   ],
+   [
+    1400,
+    1082
+   ]
+  ],
+  "download": "top-10-sanjit.pdf"
+ },
+ "top-10-yasho": {
+  "pages": [
+   [
+    1400,
+    1082
+   ],
+   [
+    1400,
+    1082
+   ]
+  ],
+  "download": "top-10-yasho.pdf"
+ },
+ "flyers-sanjit": {
+  "pages": [
+   [
+    1400,
+    1867
+   ],
+   [
+    1400,
+    1867
+   ]
+  ],
+  "download": "flyers-sanjit.pdf"
+ },
+ "flyers-yasho": {
+  "pages": [
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ]
+  ],
+  "download": "flyers-yasho.pdf"
+ },
+ "problem-statement": {
+  "pages": [
+   [
+    1400,
+    1812
+   ]
+  ],
+  "download": "problem-statement.pdf"
+ },
+ "articles-sanjit": {
+  "pages": [
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ]
+  ],
+  "download": "articles-sanjit.pdf"
+ },
+ "articles-yasho": {
+  "pages": [
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ]
+  ],
+  "download": "articles-yasho.pdf"
+ },
+ "mentors": {
+  "pages": [
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ]
+  ],
+  "download": "mentors.pdf"
+ },
+ "push-to-pdr": {
+  "pages": [
+   [
+    1400,
+    1082
+   ],
+   [
+    1400,
+    1082
+   ],
+   [
+    1400,
+    1082
+   ],
+   [
+    1400,
+    1082
+   ],
+   [
+    1400,
+    1082
+   ]
+  ],
+  "download": "push-to-pdr.pdf"
+ },
+ "patents-sanjit": {
+  "pages": [
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ]
+  ],
+  "download": "patents-sanjit.pdf"
+ },
+ "patents-yasho": {
+  "pages": [
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ]
+  ],
+  "download": "patents-yasho.pdf"
+ },
+ "solutions-sanjit": {
+  "pages": [
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ]
+  ],
+  "download": "solutions-sanjit.pdf"
+ },
+ "solutions-yasho": {
+  "pages": [
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ]
+  ],
+  "download": "solutions-yasho.pdf"
+ },
+ "constraints": {
+  "pages": [
+   [
+    1400,
+    1812
+   ]
+  ],
+  "download": "constraints.pdf"
+ },
+ "cad-breakdown": {
+  "pages": [
+   [
+    1400,
+    788
+   ],
+   [
+    1400,
+    788
+   ],
+   [
+    1400,
+    788
+   ],
+   [
+    1400,
+    788
+   ],
+   [
+    1400,
+    788
+   ],
+   [
+    1400,
+    788
+   ],
+   [
+    1400,
+    788
+   ],
+   [
+    1400,
+    788
+   ],
+   [
+    1400,
+    788
+   ],
+   [
+    1400,
+    788
+   ]
+  ],
+  "download": "cad-breakdown.pdf"
+ },
+ "pdr-presentation": {
+  "pages": [
+   [
+    1400,
+    788
+   ],
+   [
+    1400,
+    788
+   ],
+   [
+    1400,
+    788
+   ],
+   [
+    1400,
+    788
+   ],
+   [
+    1400,
+    788
+   ],
+   [
+    1400,
+    788
+   ]
+  ],
+  "download": "pdr-presentation.pdf"
+ },
+ "cad-specs": {
+  "pages": [
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ]
+  ],
+  "download": "cad-specs.docx"
+ },
+ "code-flowchart": {
+  "pages": [
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ]
+  ],
+  "download": "code-flowchart.pdf"
+ },
+ "code-iterations": {
+  "pages": [
+   [
+    1400,
+    1082
+   ]
+  ],
+  "download": "code-iterations.xlsx"
+ },
+ "materials-plan": {
+  "pages": [
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ],
+   [
+    1400,
+    1812
+   ]
+  ],
+  "download": "materials-plan.docx"
+ },
+ "testing-plan": {
+  "pages": [
+   [
+    1400,
+    1812
+   ]
+  ],
+  "download": "testing-plan.docx"
+ }
+}

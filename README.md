@@ -94,3 +94,18 @@ npm run typecheck  # TypeScript check
 npm test           # unit tests (CAD decoder, room picking, chat answers)
 npm run build      # the same build Vercel runs
 ```
+
+## Research documents
+
+The bottom of the Problem & Research page shows the team's actual notebook documents. Visitors open one and scroll through its pages, or download it.
+
+- `content/research.ts` lists the groups, the steps in each group, the documents in each step and the reflection for that step. Reflections are the team's own words, copied exactly; do not edit them for style. Sanjit and Yasho wrote them together, so each carries both names. To show who wrote which sentences, split one into two entries in that step's `reflections` list, one per writer, keeping every word.
+- `public/research/<id>/` holds one picture per page plus a small card picture, and `public/research/files/` holds the downloads. `content/researchPages.json` records the page count and shape of each document.
+- `tools/research_build.py` makes all of those from the source folder: `python3 tools/research_build.py /path/to/Hunch`. It needs poppler (`pdftoppm`), LibreOffice and Pillow. To add a document, add it to `DOCS` in that script and to `content/research.ts`, then run the script. `lib/research.test.ts` fails if the two lists disagree or a file is missing.
+- Two documents are cleaned before publishing: the mentors page has emails and a phone number covered, and the logo page has a Drive link cropped off. Their downloads are the cleaned copies.
+- Documents written for version 1 of the model carry a short note saying so (`versionOne: true`).
+
+## Coming soon page
+
+`app/coming-soon/page.tsx` shows short sneak peeks of planned work; the text is in `content/comingSoon.ts`. Every entry must say honestly what stage it is at (Idea, Planned, Parts on the way). When something is built, move it to its real page and take it off this one.
+
