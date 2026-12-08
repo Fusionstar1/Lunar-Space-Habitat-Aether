@@ -11,8 +11,7 @@ import { useEffect } from "react";
 
 const DEEP_SPEED = -0.06; // backdrop drifts up a little
 const PICTURE_SPEED = 0.16; // top pictures lag behind the page
-const MOON_SPEED = 0.16; // the Moon starts a little low and rises into place
-const RING_SPEED = 0.1; // the orbit rings lag behind the page
+const MOON_SPEED = 0.08; // the Moon lags a little behind the page as it scrolls away
 
 export function Ambient() {
   useEffect(() => {
@@ -33,11 +32,9 @@ export function Ambient() {
       }
       const deep = document.querySelector<HTMLElement>(".cosmos-deep");
       if (deep) deep.style.transform = `translate3d(0, ${(scroll * DEEP_SPEED).toFixed(1)}px, 0)`;
-      // on the home map the Moon rises a little faster than the page and the rings lag behind
+      // on the home map the Moon sits exactly in place at the top of the page, then lags slightly as you scroll
       const moon = document.querySelector<HTMLElement>(".dm-moon");
-      if (moon) moon.style.translate = `-50% ${(Math.max(0, 500 - scroll) * MOON_SPEED).toFixed(1)}px`;
-      const rings = document.querySelector<HTMLElement>(".dm-rings");
-      if (rings) rings.style.translate = `0 ${(scroll * RING_SPEED).toFixed(1)}px`;
+      if (moon) moon.style.translate = `-50% ${(scroll * MOON_SPEED).toFixed(1)}px`;
     };
 
     frame = requestAnimationFrame(tick);

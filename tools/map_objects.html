@@ -1,0 +1,79 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:transparent}</style><canvas id="c"></canvas>
+<script type="module">
+// Stand-alone objects for the home map, rendered on a transparent background.
+import * as THREE from '/node_modules/three/build/three.module.js';
+const q = new URLSearchParams(location.search), obj = q.get('obj') || 'habitat', S = +q.get('s') || 900;
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(S, S, false); renderer.setClearColor(0, 0); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, 1, 20000);
+const key = new THREE.DirectionalLight(0xfff2e2, 2.6); key.position.set(-6, 7, 8); scene.add(key, new THREE.HemisphereLight(0xb9a0ff, 0x1a0f33, 0.9));
+const rim = new THREE.DirectionalLight(0xff8fe0, 1.6); rim.position.set(8, 3, -6); scene.add(rim);
+const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, ...o }), glow = c => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
+const add = (geo, mat, x = 0, y = 0, z = 0, p = scene) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); p.add(m); return m; };
+const lamp = (x, y, z, c, pw) => { const l = new THREE.PointLight(c, pw, 0, 2); l.position.set(x, y, z); scene.add(l); };
+let seed = 5; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+function rock(r, flat = 0.55) { const g = new THREE.IcosahedronGeometry(r, 3), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(p, i), n = 0.82 + 0.3 * Math.sin(v.x * 3.1 / r + 1) * Math.cos(v.z * 2.7 / r) + 0.12 * Math.sin(v.y * 7 / r + v.x * 5 / r); v.multiplyScalar(n); if (v.y > 0) v.y *= 0.12; else v.y *= flat * 1.6; p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; }
+function astronaut(x, z, turn, p = scene, sc = 1) { const g = new THREE.Group(), suit = M(0xf2f2f6, { roughness: 0.75 }); const a = (geo, m, px, py, pz, rz = 0) => { const k = add(geo, m, px, py, pz, g); k.rotation.z = rz; };
+  a(new THREE.CapsuleGeometry(15, 42, 6, 14), suit, 0, 46, 0); a(new THREE.BoxGeometry(24, 36, 14), suit, 0, 56, -15); a(new THREE.SphereGeometry(12.5, 20, 16), suit, 0, 84, 0); a(new THREE.SphereGeometry(9, 16, 12), M(0x2a1a55, { metalness: 0.9, roughness: 0.15 }), 0, 84, 6);
+  for (const sx of [-1, 1]) { a(new THREE.CapsuleGeometry(6.5, 26, 4, 10), suit, sx * 8, 17, 0); a(new THREE.CapsuleGeometry(5.5, 28, 4, 10), suit, sx * 20, 50, 0, sx * 0.16); }
+  g.position.set(x, 0, z); g.rotation.y = turn; g.scale.setScalar(sc); p.add(g); return g; }
+
+if (obj === 'habitat') {
+  const root = new THREE.Group(); root.rotation.x = -Math.PI / 2; root.position.set(-300, 0, 225); scene.add(root);
+  const b64 = t => Uint8Array.from(atob(t), ch => ch.charCodeAt(0));
+  async function piece(name, glass) { const d = await (await fetch('/public/cad/' + name + '.json')).json(); const raw = new Int16Array(b64(d.pos).buffer), pos = new Float32Array(raw.length); for (let i = 0; i < raw.length; i++) pos[i] = raw[i] * d.unit_mm;
+    const fc = b64(d.col), col = new Float32Array(d.triangles * 9), c = new THREE.Color(); for (let t = 0; t < d.triangles; t++) { c.setRGB(fc[t * 3] / 255, fc[t * 3 + 1] / 255, fc[t * 3 + 2] / 255, THREE.SRGBColorSpace); for (let v = 0; v < 3; v++) c.toArray(col, t * 9 + v * 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+    root.add(new THREE.Mesh(g, glass ? new THREE.MeshPhysicalMaterial({ color: 0xbfd6e6, transparent: true, opacity: 0.3, roughness: 0.08, side: THREE.DoubleSide, depthWrite: false }) : new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.8, side: THREE.DoubleSide }))); }
+  await Promise.all([...['core', 'back_slab', 'back_content', 'front_slab', 'front_content', 'roof_core', 'roof_back', 'roof_front', 'deck', 'greenhouse', 'crown'].map(n => piece(n)), piece('crown_glass', true)]);
+  for (const x of [-200, -20, 170]) lamp(x, 95, 40, 0xffc27a, 90000); lamp(-150, 225, 0, 0xc9a8ff, 60000); lamp(150, 225, 0, 0xc9a8ff, 60000); for (const [x, z] of [[-262, 190], [262, 190]]) lamp(x, 195, z, 0xff4fd0, 40000);
+  { const hx = 305, hz = 230, r = 46, pts = []; for (let k = 0; k < 4; k++) { const cx = (k === 0 || k === 3 ? 1 : -1) * (hx - r), cz = (k < 2 ? 1 : -1) * (hz - r); for (let a = 0; a <= 6; a++) { const t = (k * 90 + a * 15) * Math.PI / 180; pts.push(new THREE.Vector3(cx + Math.cos(t) * r, 150, cz + Math.sin(t) * r)); } }
+    const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.05), 400, 4.5, 8, true), n = g.attributes.position.count, col = new Float32Array(n * 3), c = new THREE.Color(); for (let i = 0; i < n; i++) { c.setHSL(0.44 + 0.42 * (0.5 - 0.5 * Math.cos(g.attributes.uv.getX(i) * Math.PI * 2)), 0.9, 0.62); c.toArray(col, i * 3); } g.setAttribute('color', new THREE.BufferAttribute(col, 3)); scene.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }))); }
+  cam.position.set(1050, 430, 1350); cam.lookAt(0, 150, 0);
+}
+if (obj === 'ai') { // the agent, drawn as a core of light inside a cage, with rings of sound
+  add(new THREE.IcosahedronGeometry(120, 1), new THREE.MeshBasicMaterial({ color: 0xd9a6ff, wireframe: true, toneMapped: false }));
+  add(new THREE.IcosahedronGeometry(118, 1), new THREE.MeshPhysicalMaterial({ color: 0x3a1f7a, transparent: true, opacity: 0.35, roughness: 0.1, metalness: 0.4, flatShading: true }));
+  add(new THREE.SphereGeometry(52, 40, 30), glow(0xfff0ff)); lamp(0, 0, 0, 0xff8fe0, 400000);
+  for (const [r, c, rx, rz] of [[175, 0x62e3b3, 1.25, 0.2], [215, 0xff8fe0, 1.45, -0.5], [255, 0x8fb6ff, 1.1, 0.75]]) { const t = add(new THREE.TorusGeometry(r, 2.6, 8, 160), glow(c)); t.rotation.set(rx, 0, rz); add(new THREE.SphereGeometry(8, 12, 10), glow(c), r, 0, 0, t); }
+  for (let i = 0; i < 26; i++) { const h = 14 + Math.abs(Math.sin(i * 0.9) * Math.cos(i * 0.37)) * 86, x = (i - 12.5) * 17; add(new THREE.BoxGeometry(7, h, 7), glow(new THREE.Color().setHSL(0.45 + i / 26 * 0.42, 0.9, 0.65)), x, -250, 0); }
+  cam.position.set(0, 60, 1380); cam.lookAt(0, -40, 0);
+}
+if (obj === 'electronics') { // an ESP32-style board with the light loop circling it
+  const g = new THREE.Group(); scene.add(g); add(new THREE.BoxGeometry(420, 16, 220), M(0x14243a, { roughness: 0.4 }), 0, 0, 0, g); add(new THREE.BoxGeometry(150, 26, 130), M(0xb9bec4, { metalness: 0.8, roughness: 0.3 }), -110, 20, 0, g); add(new THREE.BoxGeometry(70, 18, 60), M(0x9aa0a8, { metalness: 0.8, roughness: 0.3 }), 170, 16, 0, g);
+  add(new THREE.BoxGeometry(60, 10, 60), M(0x0b0e14), 40, 13, -20, g); for (let i = 0; i < 15; i++) for (const z of [-100, 100]) { add(new THREE.BoxGeometry(9, 9, 9), M(0x0b0e14), -182 + i * 26, 12, z, g); add(new THREE.CylinderGeometry(2.6, 2.6, 50, 8), M(0xe0b84a, { metalness: 1, roughness: 0.25 }), -182 + i * 26, -22, z, g); }
+  for (const [x, c] of [[70, 0xff4a4a], [95, 0x62e3b3]]) { add(new THREE.BoxGeometry(10, 8, 10), glow(c), x, 13, 60, g); lamp(x, 30, 60, c, 20000); }
+  const N = 44; for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, c = new THREE.Color().setHSL(i / N, 1, 0.58); const px = Math.cos(a) * 330, pz = Math.sin(a) * 250; add(new THREE.BoxGeometry(22, 8, 22), glow(c), px, -40, pz, g).rotation.y = -a; if (i % 4 === 0) lamp(px, -20, pz, c, 26000); }
+  add(new THREE.TorusGeometry(1, 1, 3, 3), M(0), 0, 0, 0, g).visible = false; g.rotation.set(0.5, -0.6, 0.08); cam.position.set(0, 120, 1250); cam.lookAt(0, -10, 0);
+}
+if (obj === 'timeline') { // a climbing spiral path with milestones, ending at a lander
+  const pts = []; for (let i = 0; i <= 120; i++) { const t = i / 120, a = t * Math.PI * 4.4; pts.push(new THREE.Vector3(Math.cos(a) * (230 - t * 150), -250 + t * 480, Math.sin(a) * (230 - t * 150))); }
+  const curve = new THREE.CatmullRomCurve3(pts), tg = new THREE.TubeGeometry(curve, 400, 5, 8), n = tg.attributes.position.count, col = new Float32Array(n * 3), c = new THREE.Color(); for (let i = 0; i < n; i++) { c.setHSL(0.92 - tg.attributes.uv.getX(i) * 0.36, 0.95, 0.66); c.toArray(col, i * 3); } tg.setAttribute('color', new THREE.BufferAttribute(col, 3)); scene.add(new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })));
+  for (let k = 0; k <= 8; k++) { const p = curve.getPoint(k / 8); add(new THREE.SphereGeometry(k === 8 ? 0 : 15, 20, 16), glow(k < 5 ? 0x62e3b3 : 0xffffff), p.x, p.y, p.z); add(new THREE.TorusGeometry(24, 1.6, 6, 40), glow(0xffffff), p.x, p.y, p.z).rotation.x = Math.PI / 2; }
+  const top = curve.getPoint(1), L = new THREE.Group(); L.position.set(top.x, top.y + 20, top.z); scene.add(L); add(new THREE.CylinderGeometry(26, 26, 150, 24), M(0xf2f2f6), 0, 95, 0, L); add(new THREE.SphereGeometry(26, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 2, 1), M(0xf2f2f6), 0, 170, 0, L); add(new THREE.CylinderGeometry(27, 27, 14, 24), M(0x23252b), 0, 110, 0, L);
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.7, leg = add(new THREE.CylinderGeometry(3, 3, 70, 8), M(0x9a9fa8, { metalness: 0.7 }), Math.cos(a) * 40, 22, Math.sin(a) * 40, L); leg.rotation.set(0, -a, 0.6); } add(new THREE.ConeGeometry(20, 60, 20, 1, true), glow(0xffd9a0), 0, -12, 0, L).rotation.x = Math.PI; lamp(top.x, top.y - 10, top.z, 0xffc27a, 120000);
+  cam.position.set(260, 330, 1650); cam.lookAt(0, 70, 0);
+}
+if (obj === 'team') { // two astronauts and a flag on a floating piece of the Moon
+  add(rock(250), M(0x77727f, { roughness: 1, flatShading: false }), 0, 0, 0); for (let i = 0; i < 16; i++) { const a = rnd() * 6.28, d = 60 + rnd() * 150, r = 6 + rnd() * 16; add(new THREE.DodecahedronGeometry(r, 0), M(0x5d5866, { roughness: 1, flatShading: true }), Math.cos(a) * d, r * 0.4 + 26 - d * 0.03, Math.sin(a) * d); }
+  const G = new THREE.Group(); G.position.y = 30; scene.add(G); astronaut(-52, 30, 0.25, G, 1.15); astronaut(58, 10, -0.3, G, 1.15);
+  add(new THREE.CylinderGeometry(2.4, 2.4, 190, 8), M(0xd8dbe2, { metalness: 0.8, roughness: 0.3 }), 150, 95, -40, G); const fg = new THREE.PlaneGeometry(92, 56, 12, 4), fp = fg.attributes.position; for (let i = 0; i < fp.count; i++) fp.setZ(i, Math.sin(fp.getX(i) * 0.09) * 7); fg.computeVertexNormals();
+  const cv = document.createElement('canvas'); cv.width = 184; cv.height = 112; const cx = cv.getContext('2d'), gr = cx.createLinearGradient(0, 0, 184, 112); gr.addColorStop(0, '#ff8fe0'); gr.addColorStop(0.55, '#c79bff'); gr.addColorStop(1, '#8fb6ff'); cx.fillStyle = gr; cx.fillRect(0, 0, 184, 112); cx.fillStyle = '#0b0714'; cx.font = '700 44px sans-serif'; cx.textAlign = 'center'; cx.fillText('AETHER', 92, 70, 150);
+  const ft = new THREE.CanvasTexture(cv); ft.colorSpace = THREE.SRGBColorSpace; add(fg, new THREE.MeshStandardMaterial({ map: ft, side: THREE.DoubleSide, roughness: 0.8, emissive: 0x442266 }), 197, 160, -40, G);
+  lamp(0, 140, 200, 0xc9a8ff, 200000); cam.position.set(180, 330, 1150); cam.lookAt(10, 60, 0);
+}
+if (obj === 'problem') { // home, far away: a small Earth, its thin air, and the long way back
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512; const c2 = cv.getContext('2d'), im = c2.createImageData(1024, 512);
+  const h3 = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
+  const n3 = (x, y, z) => { const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), f = t => t * t * (3 - 2 * t), u = f(x - xi), v = f(y - yi), w = f(z - zi); let r = 0; for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let c = 0; c < 2; c++) r += h3(xi + a, yi + b, zi + c) * (a ? u : 1 - u) * (b ? v : 1 - v) * (c ? w : 1 - w); return r; };
+  const fb = (x, y, z) => n3(x, y, z) * 0.5 + n3(x * 2.1, y * 2.1, z * 2.1) * 0.27 + n3(x * 4.3, y * 4.3, z * 4.3) * 0.15 + n3(x * 9, y * 9, z * 9) * 0.08;
+  for (let y = 0; y < 512; y++) for (let x = 0; x < 1024; x++) { const lo = x / 1024 * Math.PI * 2, la = (0.5 - y / 512) * Math.PI, px = Math.cos(la) * Math.cos(lo), py = Math.sin(la), pz = Math.cos(la) * Math.sin(lo), land = fb(px * 2.2 + 3, py * 2.2, pz * 2.2 + 7), cloud = fb(px * 3.4 + 11, py * 5 + 2, pz * 3.4), ice = Math.abs(py) > 0.86 ? 1 : 0, k = (y * 1024 + x) * 4;
+    let r = 18, g = 62, b = 150; if (land > 0.52) { const d = Math.min(1, (land - 0.52) * 9); r = 46 + d * 70; g = 104 - d * 10; b = 52; } if (ice) { r = g = b = 235; } const cl = Math.max(0, (cloud - 0.5) * 4.5); r += (255 - r) * Math.min(1, cl); g += (255 - g) * Math.min(1, cl); b += (255 - b) * Math.min(1, cl); im.data[k] = r; im.data[k + 1] = g; im.data[k + 2] = b; im.data[k + 3] = 255; }
+  c2.putImageData(im, 0, 0); const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  scene.remove(rim); key.position.set(-9, 3, 4); key.intensity = 3.4; const e = add(new THREE.SphereGeometry(190, 96, 64), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.75 })); e.rotation.set(0.3, 2.2, 0.2);
+  add(new THREE.SphereGeometry(199, 64, 48), new THREE.ShaderMaterial({ transparent: true, side: THREE.BackSide, depthWrite: false, uniforms: {}, vertexShader: 'varying vec3 n; void main(){ n = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }', fragmentShader: 'varying vec3 n; void main(){ float a = pow(1.0 - abs(n.z), 2.4); gl_FragColor = vec4(0.45, 0.72, 1.0, a * 0.95); }' }));
+  const o = add(new THREE.TorusGeometry(330, 1.6, 6, 200), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75, toneMapped: false })); o.rotation.set(1.32, 0.2, 0); add(new THREE.SphereGeometry(20, 24, 18), M(0xc9c6cf, { roughness: 1 }), 330, 0, 0, o); add(new THREE.TorusGeometry(34, 1.4, 6, 40), glow(0xff8fe0), 330, 0, 0, o);
+  cam.position.set(0, 60, 1500); cam.lookAt(0, 0, 0);
+}
+renderer.render(scene, cam); document.title = 'done';
+</script>
