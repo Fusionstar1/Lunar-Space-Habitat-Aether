@@ -13,7 +13,7 @@ export const REQUIREMENTS: readonly string[] = [
   "Hybrid structure: a rigid lower floor that arrives pre-built and an inflatable upper floor.",
   "Sized for launch: our notes call for an 8.4 m fairing, but the rigid floor is 12 × 9 m. A fold-out cargo layout is proposed to close that gap.",
   "Psychological and health data stay on board and are encrypted; crew consent is part of the protocol.",
-  "The AI supports the crew and mission planners. It never diagnoses anyone.",
+  "The AI supports the crew and mission planners. It never diagnoses anyone: it can be wrong, so medical decisions stay with the crew and the medical professionals on the ground.",
 ];
 
 export interface Concept {

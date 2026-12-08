@@ -2,22 +2,21 @@
 
 import { motion } from "motion/react";
 import Image from "next/image";
+import Link from "next/link";
 import { SITE } from "@/content/site";
 import { PressLink, SPRING } from "./motion";
 
-/** The opening frame of the site: our habitat on the Moon, the headline rising line by line, and the mission card. */
+/** The opening frame of the site: our habitat on the Moon, the headline rising line by line, and a strip of pictures leading into the site. */
 
 const LINES: readonly { text: string; accent?: boolean }[] = [{ text: "A home on the Moon" }, { text: "that looks after" }, { text: "its crew.", accent: true }];
 
-const MISSION: readonly { label: string; value: string; note: string }[] = [
-  { label: "Site", value: "Lunar south pole", note: "Near Shackleton Crater" },
-  { label: "Crew", value: "2–4", note: "30 days to 2 months" },
-  { label: "Between crews", value: "6–24 months", note: "Runs unattended" },
-  { label: "Model", value: "1:20", note: "On a 2 ft × 2 ft board" },
+/** A look around the base: four pictures that lead into the site. */
+const GLIMPSES: readonly { href: string; scene: string; label: string; title: string; alt: string }[] = [
+  { href: "/habitat", scene: "habitat", label: "Habitat", title: "Open it up, floor by floor", alt: "The habitat with its floors lifted apart" },
+  { href: "/ai", scene: "ai", label: "AI & Sound", title: "Watch the agent run the house", alt: "The habitat from above with rings of light around it" },
+  { href: "/electronics", scene: "electronics", label: "Electronics", title: "Follow the light loop", alt: "The habitat with its light loop glowing in rainbow colors" },
+  { href: "/team", scene: "team", label: "Team", title: "Meet the people behind it", alt: "Two astronauts looking at the habitat" },
 ];
-
-// A fixed pattern, so the code strip looks the same on the server and in the browser.
-const BARS = [3, 1, 2, 1, 1, 3, 2, 1, 4, 1, 1, 2, 3, 1, 2, 2, 1, 1, 3, 1, 2, 4, 1, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 4, 1, 2, 1, 1, 3, 2];
 
 export function HomeHero() {
   return (
@@ -56,29 +55,19 @@ export function HomeHero() {
         </div>
       </section>
 
-      <motion.section className="mission" aria-label="Mission at a glance" initial={{ opacity: 0, y: 24, filter: "blur(8px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ ...SPRING, delay: 0.55 }}>
-        <div className="mission-head">
-          <span className="micro">Mission card · {SITE.tracks}</span>
-          <span className="partner-row">
-            <Image src="/assets/nasa-hunch.png" alt="NASA HUNCH" width={96} height={54} style={{ height: 30, width: "auto" }} />
-            <Image src="/assets/frisco-cte.png" alt="Frisco ISD Career and Technical Education Center" width={120} height={54} style={{ height: 30, width: "auto" }} />
-          </span>
-        </div>
-        <dl className="mission-grid">
-          {MISSION.map((item) => (
-            <div key={item.label}>
-              <dt>{item.label}</dt>
-              <dd>{item.value}</dd>
-              <span>{item.note}</span>
-            </div>
-          ))}
-        </dl>
-        <div className="mission-code" aria-hidden="true">
-          {BARS.map((width, index) => (
-            <i key={index} style={{ width: width * 1.5 }} />
-          ))}
-        </div>
-      </motion.section>
+      <motion.nav className="glimpses" aria-label="A look around the base" initial={{ opacity: 0, y: 24, filter: "blur(8px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ ...SPRING, delay: 0.55 }}>
+        {GLIMPSES.map((item, index) => (
+          <motion.div key={item.href} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPRING, delay: 0.62 + index * 0.04 }} whileHover={{ y: -4 }} whileTap={{ scale: 0.97 }}>
+            <Link className="glimpse" href={item.href}>
+              <Image src={`/assets/scene-${item.scene}.jpg`} alt={item.alt} fill unoptimized sizes="(max-width: 760px) 50vw, 290px" />
+              <span className="glimpse-text">
+                <span className="micro">{item.label}</span>
+                <b>{item.title}</b>
+              </span>
+            </Link>
+          </motion.div>
+        ))}
+      </motion.nav>
     </>
   );
 }

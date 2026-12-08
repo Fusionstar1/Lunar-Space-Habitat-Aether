@@ -23,7 +23,9 @@ export default function HomePage() {
       <p>
         Make the habitat itself part of the support system. Aether senses three things: what crew members say at a daily check-in, their body signals, and the cabin around them. It learns each person’s own normal, and responds with light, air and sound. Anyone can override it by hand, and it learns from that too.
       </p>
-      <p>The AI supports the crew. It never makes a medical decision on its own.</p>
+      <p>
+        The AI supports the crew. It never makes a medical decision on its own, because it can be wrong and it only sees patterns, not causes. Medical decisions stay with the crew and the doctors at mission control. <Link href="/ai">Why the agent does not diagnose</Link>
+      </p>
 
       <h2>Where we are now</h2>
       <Stagger className="cards">

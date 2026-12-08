@@ -3,7 +3,7 @@ import { AgentRun } from "@/components/AgentRun";
 import { DataTable } from "@/components/DataTable";
 import { PageIntro } from "@/components/PageIntro";
 import { StatusLabel } from "@/components/StatusLabel";
-import { AGENT_PARTS, BUILD_ORDER, FEATURE_IMPORTANCE, HABITAT_SYSTEMS, ITERATIONS, MODEL_RESULTS, SOUND_POINTS } from "@/content/ai";
+import { AGENT_PARTS, BUILD_ORDER, FEATURE_IMPORTANCE, HABITAT_SYSTEMS, ITERATIONS, MODEL_RESULTS, SOUND_POINTS, WHO_DECIDES, WHY_NO_DIAGNOSIS } from "@/content/ai";
 
 export const metadata: Metadata = { title: "AI & Sound" };
 
@@ -33,6 +33,20 @@ export default function AiPage() {
           <strong>Learn.</strong> If the astronaut changes it back by hand, remember that for next time.
         </li>
       </ol>
+
+      <h2>Why the agent does not diagnose</h2>
+      <p>We say this often, so here is the reason. Watching for change is a job a habitat can do well. Deciding what that change means for someone’s health is not.</p>
+      <DataTable caption="Why the agent does not diagnose" columns={["Reason", "What we mean"]} rows={WHY_NO_DIAGNOSIS.map((item) => [<strong key="t">{item.title}</strong>, item.text])} />
+      <h3>Who decides what</h3>
+      <ol className="decide">
+        {WHO_DECIDES.map((step) => (
+          <li key={step.who}>
+            <b>{step.who}</b>
+            <span>{step.does}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="note">This is our plan for the balance between monitoring and medical care. It follows how crews are looked after today, where doctors on the ground lead medical care. We have not reviewed it with a flight surgeon.</p>
 
       <h2>How the agent is put together</h2>
       <p>The model decides, code checks the decision, and the ESP32 acts.</p>
@@ -77,7 +91,7 @@ export default function AiPage() {
 
       <h2>Privacy and limits</h2>
       <p>
-        Everything runs on board, on a laptop with no internet. Each astronaut’s profile stays on that laptop. The agent monitors and supports; it does not diagnose anyone, and the crew can always override it.
+        Everything runs on board, on a laptop with no internet. Each astronaut’s profile stays on that laptop. A crew member can choose to share a summary with the medical team on the ground; nothing is sent on its own. The agent monitors and supports; it does not diagnose anyone, and the crew can always override it.
       </p>
     </>
   );

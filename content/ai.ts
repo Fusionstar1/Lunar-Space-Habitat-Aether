@@ -70,3 +70,18 @@ export const HABITAT_SYSTEMS: readonly { name: string; text: string }[] = [
   { name: "Light and growth", text: "The greenhouse grow lights (red, blue and white LED) follow the same day, evening and night schedule as the lights in the house." },
   { name: "Soundscape", text: "Masking by day, sleep scenes at night, both adjustable by hand." },
 ];
+
+/** Why the agent stops short of diagnosis. Added after a reviewer asked us to explain the reason, not only state the rule. */
+export const WHY_NO_DIAGNOSIS: readonly { title: string; text: string }[] = [
+  { title: "It can be wrong", text: "In our own tests on simulated data, nudging one input (the check-in score) dropped every model to about chance. A wrong medical label on a real person could do harm." },
+  { title: "It sees patterns, not causes", text: "The agent can notice that someone’s sleep, voice or heart rate has moved away from their own normal. It cannot tell why. Working that out takes a trained professional who can ask questions and look at the whole person." },
+  { title: "Labels would cost trust", text: "The check-in is the strongest signal we have. If the habitat started labeling people, a crew might stop being open with it, and the system would lose the thing it depends on most." },
+  { title: "Someone has to be responsible", text: "A medical decision needs a person who answers for it. Software cannot do that." },
+];
+
+/** The balance between monitoring and medical care: what each side does, in order. */
+export const WHO_DECIDES: readonly { who: string; does: string }[] = [
+  { who: "The agent watches and helps", does: "It notices a change from a person’s own normal, makes small changes that are easy to undo (light, air, sound), and tells that person what it saw and what it did." },
+  { who: "The crew member stays in control", does: "They can override any change. Their data stays on board, and they choose what to share with the medical team on the ground. Nothing is sent on its own." },
+  { who: "Professionals have the last say", does: "Flight surgeons and behavioral health specialists at mission control review what the crew shares and advise them. Medical decisions are theirs and the crew’s, never the agent’s." },
+];

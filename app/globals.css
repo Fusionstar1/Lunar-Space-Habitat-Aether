@@ -34,7 +34,9 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ------------------------------------------------------------ sky */
-.cosmos { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60% 46% at 84% 4%, rgba(168, 70, 214, 0.34), transparent 70%), radial-gradient(52% 40% at 8% 34%, rgba(74, 62, 200, 0.26), transparent 72%), radial-gradient(70% 50% at 62% 96%, rgba(120, 44, 170, 0.3), transparent 70%), radial-gradient(130% 90% at 80% -10%, #2a1450 0%, #100824 42%, #07040f 100%); }
+.cosmos { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60% 46% at 84% 4%, rgba(168, 70, 214, 0.26), transparent 70%), radial-gradient(52% 40% at 8% 34%, rgba(74, 62, 200, 0.2), transparent 72%), radial-gradient(70% 50% at 62% 96%, rgba(120, 44, 170, 0.24), transparent 70%), #07040f; }
+/* the real Milky Way (NASA Deep Star Map 2020), dimmed so the words stay easy to read */
+.cosmos-deep { position: absolute; inset: -4%; background: url("/assets/sky-deep.jpg") center / cover no-repeat; opacity: 0.6; mix-blend-mode: screen; }
 .cosmos canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cosmos-grain { position: absolute; inset: 0; opacity: 0.07; mix-blend-mode: screen; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
@@ -101,21 +103,7 @@ strong { font-weight: 600; color: #fff; }
 .hero-copy { margin: 26px 0 0; max-width: 40ch; font-size: 1.12rem; line-height: 1.35; letter-spacing: -0.01em; color: #fff; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
 
-/* mission card: sits half over the hero */
-.mission { position: relative; z-index: 2; margin: -54px 28px 0; padding: 18px 24px 20px; border-radius: 22px; border: 1px solid var(--line); background: rgba(17, 10, 32, 0.86); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55); }
-.mission-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
-.mission-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0; }
-.mission-grid > div { padding: 2px 18px 2px 0; margin-right: 18px; border-right: 1px solid var(--line); min-width: 0; }
-.mission-grid > div:last-child { border-right: 0; margin-right: 0; }
-.mission-grid dt { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.mission-grid dd { margin: 4px 0 2px; font-size: clamp(1.15rem, 2.2vw, 1.6rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
-.mission-grid span { font-size: 0.82rem; color: var(--muted); }
-.mission-code { display: flex; gap: 2.5px; height: 30px; margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line-strong); box-sizing: content-box; }
-.mission-code i { background: #fff; flex: none; }
 @media (max-width: 760px) {
-  .mission { margin-inline: 12px; }
-  .mission-grid { grid-template-columns: 1fr 1fr; gap: 16px 0; }
-  .mission-grid > div:nth-child(2n) { border-right: 0; margin-right: 0; }
   .frame-shade { background: linear-gradient(0deg, rgba(9, 5, 20, 0.95) 0%, rgba(9, 5, 20, 0.7) 55%, rgba(9, 5, 20, 0.25) 100%); }
   .frame-top, .frame-foot, .frame-body { padding-inline: 18px; }
   .frame-foot .micro:last-child { display: none; }
@@ -389,7 +377,6 @@ figcaption { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0
   .page-intro { min-height: 0; padding-bottom: 190px; }
   .page-intro .frame-body { margin-top: 0; }
   .page-intro .frame-image { object-position: 76% 100%; }
-  .mission-head .micro { max-width: 46%; }
 }
 
 /* ------------------------------------------------------------ page switches */
@@ -456,3 +443,26 @@ html[data-switch="reveal"] main { transform: none; filter: none; transition: tra
 .ps.is-reveal .ps-pixels { animation: ps-fade-out calc(var(--reveal) * 0.4) ease-in both; }
 .ps-pixels i { animation-delay: 0.3s; width: 12px; height: 12px; border-radius: 3px; background: hsl(var(--hue) 100% 60%); box-shadow: 0 0 14px hsl(var(--hue) 100% 60%); opacity: 0; animation: ps-pixel 0.3s ease-out both; }
 @keyframes ps-pixel { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: none; } }
+
+/* ---- front page: a strip of pictures leading into the site, half over the opening picture */
+.glimpses { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: -58px 28px 0; }
+.glimpse { position: relative; display: block; aspect-ratio: 16 / 11; overflow: hidden; border-radius: 18px; border: 1px solid var(--line-strong); background: var(--panel); text-decoration: none; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); isolation: isolate; }
+.glimpse img { object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.4s; z-index: -2; }
+.glimpse::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(9, 5, 20, 0.92) 0%, rgba(9, 5, 20, 0.35) 46%, transparent 72%); }
+.glimpse:hover img { transform: scale(1.08); filter: saturate(1.2) brightness(1.08); }
+.glimpse:hover { border-color: var(--accent); }
+.glimpse-text { position: absolute; left: 14px; right: 14px; bottom: 12px; display: grid; gap: 3px; }
+.glimpse-text .micro { color: var(--aurora); }
+.glimpse-text b { font-family: var(--font-head); font-weight: 700; font-size: 1.02rem; line-height: 1.15; letter-spacing: -0.02em; color: #fff; }
+@media (max-width: 760px) {
+  .glimpses { grid-template-columns: 1fr 1fr; margin: -44px 12px 0; gap: 10px; }
+  .glimpse-text b { font-size: 0.9rem; }
+}
+/* who decides: three steps in a row */
+.decide { max-width: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 18px 0 8px; padding: 0; list-style: none; counter-reset: decide; }
+.decide li { position: relative; padding: 18px 18px 16px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--panel); counter-increment: decide; }
+.decide li::before { content: counter(decide, decimal-leading-zero); display: block; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em; color: var(--aurora); margin-bottom: 8px; }
+.decide li:last-child { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent-dim), 0 0 30px var(--accent-dim); }
+.decide b { display: block; font-family: var(--font-head); font-size: 1.08rem; letter-spacing: -0.02em; margin-bottom: 6px; }
+.decide span { display: block; font-size: 0.92rem; line-height: 1.5; color: #d9d2ea; }
+@media (max-width: 760px) { .decide { grid-template-columns: 1fr; } }
