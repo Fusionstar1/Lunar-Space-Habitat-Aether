@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { RESEARCH_DOCS, RESEARCH_GROUPS } from "../content/research.ts";
+import { OVERALL_REFLECTION, RESEARCH_DOCS, RESEARCH_GROUPS } from "../content/research.ts";
 
-// Intent: every document on the research page can really be opened, page by page, and downloaded;
-// nothing is listed without its files, and no files sit in the site without being listed.
+// Intent: every document on the research page really opens as a PDF; nothing is listed without its files,
+// no files sit in the site without being listed, and every reflection is labeled and not empty.
 
 interface PageEntry {
-  pages: [number, number][];
-  download: string;
+  pages: number;
+  cleaned: boolean;
 }
 const manifest = JSON.parse(readFileSync(new URL("../content/researchPages.json", import.meta.url), "utf8")) as Record<string, PageEntry>;
 const file = (path: string) => new URL(`../public/research/${path}`, import.meta.url);
@@ -19,31 +19,30 @@ test("document ids are unique and match the page manifest both ways", () => {
   assert.deepEqual([...ids].sort(), Object.keys(manifest).sort());
 });
 
-test("every page picture, card picture and download exists", () => {
+test("every document has a real PDF and a card picture", () => {
   for (const doc of RESEARCH_DOCS) {
-    const entry = manifest[doc.id];
-    assert.ok(entry && entry.pages.length > 0, doc.id);
-    assert.ok(existsSync(file(`${doc.id}/thumb.webp`)), `${doc.id} thumb`);
-    assert.ok(existsSync(file(`files/${entry.download}`)), `${doc.id} download`);
-    entry.pages.forEach(([width, height], index) => {
-      assert.ok(width > 0 && height > 0, `${doc.id} page ${index + 1} shape`);
-      assert.ok(existsSync(file(`${doc.id}/p-${String(index + 1).padStart(2, "0")}.webp`)), `${doc.id} page ${index + 1}`);
-    });
+    assert.ok((manifest[doc.id]?.pages ?? 0) > 0, `${doc.id} page count`);
+    assert.ok(existsSync(file(`thumbs/${doc.id}.webp`)), `${doc.id} card picture`);
+    assert.equal(readFileSync(file(`files/${doc.id}.pdf`)).subarray(0, 5).toString("latin1"), "%PDF-", `${doc.id} PDF`);
   }
 });
 
-test("every step has a title and at least one document, and reflections are not empty", () => {
+test("every step has a title and documents; reflections are labeled, not empty, and at most one per person", () => {
   for (const group of RESEARCH_GROUPS) {
     assert.ok(group.steps.length > 0, group.id);
     for (const step of group.steps) {
       assert.ok(step.title.length > 0 && step.docs.length > 0, `${group.id}: ${step.title}`);
-      for (const reflection of step.reflections) assert.ok(reflection.text.trim().length > 40, `${step.title} reflection by ${reflection.by}`);
+      assert.equal(new Set(step.reflections.map((reflection) => reflection.by)).size, step.reflections.length, `${step.title}: one reflection per person`);
+      for (const reflection of step.reflections) {
+        assert.ok(reflection.paragraphs.length > 0 && reflection.paragraphs.every((text) => text.trim().length > 40), `${step.title} reflection by ${reflection.by}`);
+      }
     }
   }
+  assert.ok(OVERALL_REFLECTION.paragraphs.length > 0);
 });
 
-test("documents whose pages were cleaned before publishing are downloaded as the cleaned copy", () => {
+test("documents whose pages were cleaned before publishing are marked, so the original is never published by mistake", () => {
   // the mentors page has contact details covered; the logo page has a Drive link cropped off
-  assert.equal(manifest["mentors"]?.download, "mentors.pdf");
-  assert.equal(manifest["logo"]?.download, "logo.pdf");
+  assert.equal(manifest["mentors"]?.cleaned, true);
+  assert.equal(manifest["logo"]?.cleaned, true);
 });

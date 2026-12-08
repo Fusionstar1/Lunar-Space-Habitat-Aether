@@ -1,512 +1,106 @@
 {
  "gantt": {
-  "pages": [
-   [
-    1400,
-    1082
-   ]
-  ],
-  "download": "gantt.pdf"
+  "pages": 1,
+  "cleaned": false
  },
  "logo": {
-  "pages": [
-   [
-    1400,
-    1360
-   ]
-  ],
-  "download": "logo.pdf"
+  "pages": 1,
+  "cleaned": true
  },
  "norms": {
-  "pages": [
-   [
-    1400,
-    1812
-   ]
-  ],
-  "download": "norms.pdf"
+  "pages": 1,
+  "cleaned": false
  },
  "problems-50-sanjit": {
-  "pages": [
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ]
-  ],
-  "download": "problems-50-sanjit.pdf"
+  "pages": 2,
+  "cleaned": false
  },
  "problems-50-yasho": {
-  "pages": [
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ]
-  ],
-  "download": "problems-50-yasho.pdf"
+  "pages": 2,
+  "cleaned": false
  },
  "top-10-sanjit": {
-  "pages": [
-   [
-    1400,
-    1082
-   ],
-   [
-    1400,
-    1082
-   ]
-  ],
-  "download": "top-10-sanjit.pdf"
+  "pages": 2,
+  "cleaned": false
  },
  "top-10-yasho": {
-  "pages": [
-   [
-    1400,
-    1082
-   ],
-   [
-    1400,
-    1082
-   ]
-  ],
-  "download": "top-10-yasho.pdf"
+  "pages": 2,
+  "cleaned": false
  },
  "flyers-sanjit": {
-  "pages": [
-   [
-    1400,
-    1867
-   ],
-   [
-    1400,
-    1867
-   ]
-  ],
-  "download": "flyers-sanjit.pdf"
+  "pages": 2,
+  "cleaned": false
  },
  "flyers-yasho": {
-  "pages": [
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ]
-  ],
-  "download": "flyers-yasho.pdf"
+  "pages": 2,
+  "cleaned": false
  },
  "problem-statement": {
-  "pages": [
-   [
-    1400,
-    1812
-   ]
-  ],
-  "download": "problem-statement.pdf"
+  "pages": 1,
+  "cleaned": false
  },
  "articles-sanjit": {
-  "pages": [
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ]
-  ],
-  "download": "articles-sanjit.pdf"
+  "pages": 5,
+  "cleaned": false
  },
  "articles-yasho": {
-  "pages": [
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ]
-  ],
-  "download": "articles-yasho.pdf"
+  "pages": 5,
+  "cleaned": false
  },
  "mentors": {
-  "pages": [
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ]
-  ],
-  "download": "mentors.pdf"
+  "pages": 3,
+  "cleaned": true
  },
  "push-to-pdr": {
-  "pages": [
-   [
-    1400,
-    1082
-   ],
-   [
-    1400,
-    1082
-   ],
-   [
-    1400,
-    1082
-   ],
-   [
-    1400,
-    1082
-   ],
-   [
-    1400,
-    1082
-   ]
-  ],
-  "download": "push-to-pdr.pdf"
+  "pages": 5,
+  "cleaned": false
  },
  "patents-sanjit": {
-  "pages": [
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ]
-  ],
-  "download": "patents-sanjit.pdf"
+  "pages": 3,
+  "cleaned": false
  },
  "patents-yasho": {
-  "pages": [
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ]
-  ],
-  "download": "patents-yasho.pdf"
+  "pages": 3,
+  "cleaned": false
  },
  "solutions-sanjit": {
-  "pages": [
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ]
-  ],
-  "download": "solutions-sanjit.pdf"
+  "pages": 5,
+  "cleaned": false
  },
  "solutions-yasho": {
-  "pages": [
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ]
-  ],
-  "download": "solutions-yasho.pdf"
+  "pages": 5,
+  "cleaned": false
  },
  "constraints": {
-  "pages": [
-   [
-    1400,
-    1812
-   ]
-  ],
-  "download": "constraints.pdf"
+  "pages": 1,
+  "cleaned": false
  },
  "cad-breakdown": {
-  "pages": [
-   [
-    1400,
-    788
-   ],
-   [
-    1400,
-    788
-   ],
-   [
-    1400,
-    788
-   ],
-   [
-    1400,
-    788
-   ],
-   [
-    1400,
-    788
-   ],
-   [
-    1400,
-    788
-   ],
-   [
-    1400,
-    788
-   ],
-   [
-    1400,
-    788
-   ],
-   [
-    1400,
-    788
-   ],
-   [
-    1400,
-    788
-   ]
-  ],
-  "download": "cad-breakdown.pdf"
+  "pages": 10,
+  "cleaned": false
  },
  "pdr-presentation": {
-  "pages": [
-   [
-    1400,
-    788
-   ],
-   [
-    1400,
-    788
-   ],
-   [
-    1400,
-    788
-   ],
-   [
-    1400,
-    788
-   ],
-   [
-    1400,
-    788
-   ],
-   [
-    1400,
-    788
-   ]
-  ],
-  "download": "pdr-presentation.pdf"
+  "pages": 6,
+  "cleaned": false
  },
  "cad-specs": {
-  "pages": [
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ]
-  ],
-  "download": "cad-specs.docx"
+  "pages": 18,
+  "cleaned": false
  },
  "code-flowchart": {
-  "pages": [
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ]
-  ],
-  "download": "code-flowchart.pdf"
+  "pages": 4,
+  "cleaned": false
  },
  "code-iterations": {
-  "pages": [
-   [
-    1400,
-    1082
-   ]
-  ],
-  "download": "code-iterations.xlsx"
+  "pages": 1,
+  "cleaned": false
  },
  "materials-plan": {
-  "pages": [
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ],
-   [
-    1400,
-    1812
-   ]
-  ],
-  "download": "materials-plan.docx"
+  "pages": 4,
+  "cleaned": false
  },
  "testing-plan": {
-  "pages": [
-   [
-    1400,
-    1812
-   ]
-  ],
-  "download": "testing-plan.docx"
+  "pages": 1,
+  "cleaned": false
  }
 }

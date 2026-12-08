@@ -1,107 +1,77 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-import { RESEARCH_GROUPS, VERSION_ONE_NOTE, type ResearchDoc } from "@/content/research";
+import { useState } from "react";
+import { OVERALL_REFLECTION, RESEARCH_GROUPS, VERSION_ONE_NOTE, type Reflection, type ResearchDoc } from "@/content/research";
 import pageData from "@/content/researchPages.json";
 import { Reveal } from "./motion";
 
 /**
  * The research documents on the Problem & Research page: every document as a card, grouped by step,
- * with the reflection for that step under it. Opening a card shows the real document, page by page,
- * in a window you scroll through. Pages are pictures (made by tools/research_build.py), so they look
- * the same on every phone and browser, and are only loaded when a document is opened.
+ * with each person's reflection on that step under it.
+ * Clicking a card opens the real PDF in a new browser tab, where the browser's own PDF reader handles
+ * scrolling, zooming and saving. The PDFs are in public/research/files (made by tools/research_build.py).
  */
 
-interface PageEntry {
-  pages: number[][]; // [width, height] of each page picture
-  download: string;
-}
-const PAGES: Readonly<Record<string, PageEntry | undefined>> = pageData;
+const PAGES: Readonly<Record<string, { pages: number } | undefined>> = pageData;
 
-const pagePath = (id: string, index: number) => `/research/${id}/p-${String(index + 1).padStart(2, "0")}.webp`;
-const pageCount = (id: string) => PAGES[id]?.pages.length ?? 0;
-const pagesLabel = (count: number) => `${count} ${count === 1 ? "page" : "pages"}`;
+const pdfPath = (id: string) => `/research/files/${id}.pdf`;
+const pagesLabel = (id: string) => {
+  const count = PAGES[id]?.pages ?? 0;
+  return `${count} ${count === 1 ? "page" : "pages"}`;
+};
 
-function DocCard({ doc, onOpen }: { doc: ResearchDoc; onOpen: (doc: ResearchDoc) => void }) {
+function DocCard({ doc }: { doc: ResearchDoc }) {
+  // if the card picture is missing on the server, show a plain page instead of a broken-image mark
+  const [pictureOk, setPictureOk] = useState(true);
   return (
     <li className="rs-doc">
-      <button type="button" className="rs-open" onClick={() => onOpen(doc)} aria-haspopup="dialog">
+      <a className="rs-open" href={pdfPath(doc.id)} target="_blank" rel="noopener" aria-label={`${doc.title}, ${doc.author}. Opens the PDF in a new tab.`}>
         <span className="rs-thumb">
-          <Image src={`/research/${doc.id}/thumb.webp`} alt="" fill unoptimized sizes="220px" />
+          {pictureOk ? (
+            // eslint-disable-next-line @next/next/no-img-element -- already sized and compressed by the build script
+            <img src={`/research/thumbs/${doc.id}.webp`} alt="" loading="lazy" decoding="async" onError={() => setPictureOk(false)} />
+          ) : (
+            <span className="rs-thumb-plain">PDF</span>
+          )}
         </span>
         <span className="rs-text">
           <b>{doc.title}</b>
           <span className="micro">
-            {doc.author} · {pagesLabel(pageCount(doc.id))}
+            {doc.author} · {pagesLabel(doc.id)}
           </span>
           <span className="rs-about">{doc.about}</span>
           {doc.versionOne ? <span className="rs-era">{VERSION_ONE_NOTE}</span> : null}
-          <span className="rs-cta">Open document</span>
+          <span className="rs-cta">Open PDF</span>
         </span>
-      </button>
+      </a>
     </li>
   );
 }
 
-function Viewer({ doc, onClose }: { doc: ResearchDoc | null; onClose: () => void }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const bodyRef = useRef<HTMLDivElement>(null);
-
-  // The native dialog gives us the focus trap, Escape to close and the dimmed page behind.
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (doc && !dialog.open) {
-      dialog.showModal();
-      bodyRef.current?.scrollTo({ top: 0 });
-    }
-    if (!doc && dialog.open) dialog.close();
-  }, [doc]);
-
-  const entry = doc ? PAGES[doc.id] : undefined;
+/** One person's reflection. A long one shows its first paragraph, with the rest one click away. */
+function ReflectionBlock({ reflection, label }: { reflection: Reflection; label?: string }) {
+  const [first, ...rest] = reflection.paragraphs;
   return (
-    <dialog
-      ref={dialogRef}
-      className="rs-viewer"
-      aria-label={doc ? `${doc.title}, ${doc.author}` : undefined}
-      onClose={onClose}
-      onClick={(event) => {
-        if (event.target === dialogRef.current) onClose(); // a click on the dimmed area around the window
-      }}
-    >
-      {doc && entry ? (
-        <>
-          <header className="rs-bar">
-            <div>
-              <b>{doc.title}</b>
-              <span className="micro">
-                {doc.author} · {pagesLabel(entry.pages.length)}
-              </span>
-            </div>
-            <a className="button" href={`/research/files/${entry.download}`} download>
-              Download
-            </a>
-            <button type="button" className="button" onClick={onClose} autoFocus>
-              Close
-            </button>
-          </header>
-          <div className="rs-pages" ref={bodyRef} tabIndex={0} aria-label="Document pages">
-            {doc.versionOne ? <p className="rs-era">{VERSION_ONE_NOTE}</p> : null}
-            {entry.pages.map(([width, height], index) => (
-              // eslint-disable-next-line @next/next/no-img-element -- already sized and compressed by the build script
-              <img key={index} src={pagePath(doc.id, index)} width={width} height={height} alt={`${doc.title}, page ${index + 1} of ${entry.pages.length}`} loading={index < 2 ? "eager" : "lazy"} decoding="async" />
+    <figure className="rs-reflection">
+      <figcaption className="micro">
+        {label ?? "Reflection"} · {reflection.by}
+      </figcaption>
+      <blockquote>
+        <p>{first}</p>
+        {rest.length > 0 ? (
+          <details>
+            <summary>Read the rest</summary>
+            {rest.map((text) => (
+              <p key={text.slice(0, 32)}>{text}</p>
             ))}
-          </div>
-        </>
-      ) : null}
-    </dialog>
+          </details>
+        ) : null}
+      </blockquote>
+    </figure>
   );
 }
 
 export function ResearchLibrary() {
-  const [open, setOpen] = useState<ResearchDoc | null>(null);
-
   return (
     <section className="rs" aria-label="Research documents">
       <nav className="rs-jump" aria-label="Document groups">
@@ -121,21 +91,23 @@ export function ResearchLibrary() {
               {step.title !== group.title ? <h4>{step.title}</h4> : null}
               <ul className="rs-docs">
                 {step.docs.map((doc) => (
-                  <DocCard key={doc.id} doc={doc} onOpen={setOpen} />
+                  <DocCard key={doc.id} doc={doc} />
                 ))}
               </ul>
               {step.reflections.map((reflection) => (
-                <figure key={reflection.by} className="rs-reflection">
-                  <figcaption className="micro">Reflection · {reflection.by}</figcaption>
-                  <blockquote>{reflection.text}</blockquote>
-                </figure>
+                <ReflectionBlock key={reflection.by} reflection={reflection} />
               ))}
             </Reveal>
           ))}
         </div>
       ))}
 
-      <Viewer doc={open} onClose={() => setOpen(null)} />
+      <div className="rs-group">
+        <h3>Looking back</h3>
+        <div className="rs-step">
+          <ReflectionBlock reflection={OVERALL_REFLECTION} label="Overall reflection" />
+        </div>
+      </div>
     </section>
   );
 }

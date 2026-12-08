@@ -61,7 +61,7 @@ export default function ProblemPage() {
 
       <h2>Our research documents</h2>
       <p>
-        These are the actual documents from our engineering notebook, all {RESEARCH_DOCS.length} of them, in the order we worked through them. Open any one to read it page by page, or download it. Where we wrote a reflection on a step, it is under that step’s documents.
+        These are the actual documents from our engineering notebook, all {RESEARCH_DOCS.length} of them, in the order we worked through them. Click any one to open the PDF. Under each step’s documents are our reflections on that step, each in our own words.
       </p>
       <ResearchLibrary />
     </>

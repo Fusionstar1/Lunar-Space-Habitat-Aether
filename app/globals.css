@@ -592,10 +592,11 @@ html[data-switch="reveal"] main { transform: none; filter: none; transition: tra
 .rs-step h4 { margin: 0 0 14px; font-family: var(--font-head); font-size: 1.08rem; letter-spacing: -0.01em; }
 .rs-docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .rs-doc { display: grid; min-width: 0; }
-.rs-open { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: start; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel-2); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color 0.2s, background-color 0.2s, transform 0.25s; }
+.rs-open { text-decoration: none; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: start; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel-2); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color 0.2s, background-color 0.2s, transform 0.25s; }
 .rs-open:hover, .rs-open:focus-visible { border-color: var(--accent); background: #21143a; transform: translateY(-2px); }
 .rs-thumb { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden; background: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
-.rs-thumb img { object-fit: cover; object-position: top center; }
+.rs-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.rs-thumb-plain { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.1em; color: #5b5470; }
 .rs-text { display: grid; gap: 6px; min-width: 0; }
 .rs-text b { font-family: var(--font-head); font-size: 1rem; line-height: 1.25; color: #fff; }
 .rs-about { font-size: 0.9rem; line-height: 1.45; color: var(--text); }
@@ -605,22 +606,15 @@ html[data-switch="reveal"] main { transform: none; filter: none; transition: tra
 .rs-reflection { margin: 16px 0 0; padding: 4px 0 4px 16px; border-left: 2px solid var(--accent); }
 .rs-reflection figcaption { margin-bottom: 6px; color: var(--accent); }
 .rs-reflection blockquote { margin: 0; font-size: 0.98rem; line-height: 1.6; color: var(--text); }
-.rs-viewer { width: min(1020px, 100vw - 24px); height: min(100vh - 24px, 1400px); height: min(100dvh - 24px, 1400px); max-width: none; max-height: none; padding: 0; border: 1px solid var(--line-strong); border-radius: 20px; background: #0c0718; color: var(--text); overflow: hidden; }
-.rs-viewer[open] { display: flex; flex-direction: column; }
-.rs-viewer::backdrop { background: rgba(4, 2, 10, 0.82); backdrop-filter: blur(4px); }
-.rs-bar { display: flex; align-items: center; gap: 10px; padding: 12px 14px 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
-.rs-bar > div { display: grid; gap: 2px; min-width: 0; margin-right: auto; }
-.rs-bar b { font-family: var(--font-head); font-size: 1.02rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rs-bar .button { padding: 8px 16px; font-size: 0.84rem; }
-.rs-pages { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px; display: grid; gap: 16px; justify-items: center; align-content: start; }
-.rs-pages img { display: block; width: 100%; max-width: 940px; height: auto; border-radius: 6px; background: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
-.rs-pages .rs-era { margin: 0; width: 100%; max-width: 940px; }
+.rs-reflection p { margin: 0; max-width: none; }
+.rs-reflection p + p, .rs-reflection details p { margin-top: 10px; }
+.rs-reflection summary { margin-top: 8px; width: fit-content; cursor: pointer; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--aurora); }
+.rs-reflection details[open] summary { display: none; }
+.rs-reflection + .rs-reflection { margin-top: 18px; }
+.rs-step > .rs-reflection:first-child { margin-top: 0; }
 @media (max-width: 560px) {
   .rs-step { padding: 14px; border-radius: 18px; }
   .rs-open { grid-template-columns: 84px minmax(0, 1fr); gap: 12px; }
-  .rs-pages { padding: 10px; gap: 10px; }
-  .rs-bar { padding: 10px 10px 10px 14px; }
-  .rs-bar .button { padding: 7px 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .rs-open { transition: none; } .rs-open:hover { transform: none; } }
 
