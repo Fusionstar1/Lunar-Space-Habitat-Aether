@@ -4,9 +4,8 @@ import { useEffect, useRef } from "react";
 
 /**
  * The sky behind every page. On top of a real photograph-based map of the Milky Way (set in the stylesheet)
- * this draws a dense field of stars in real star colors, frequent shooting stars, two pulsars, a black hole
- * with its accretion disk, and a far spiral galaxy. Everything slides at its own depth as you scroll.
- * The objects are drawn the way astronomers picture them, not to scale and not as they would look from the Moon.
+ * this draws a very dense field of stars in real star colors, a steady stream of shooting stars with the odd
+ * bright fireball, and one far spiral galaxy. Everything slides at its own depth as you scroll.
  * About 30 frames a second, paused when the tab is hidden, and still for reduced motion.
  */
 
@@ -32,15 +31,6 @@ interface Meteor {
   color: string;
 }
 
-interface Pulsar {
-  x: number;
-  y: number;
-  depth: number;
-  period: number; // seconds per turn
-  tilt: number;
-  color: string;
-}
-
 /** Star colors by temperature, hottest first, with how common each is in this sky. */
 const STAR_COLORS: readonly (readonly [string, number])[] = [
   ["170,196,255", 0.1],
@@ -52,11 +42,8 @@ const STAR_COLORS: readonly (readonly [string, number])[] = [
 ];
 const FRAME_MS = 1000 / 30;
 const SKY_SCREENS = 2.2; // the sky is this many screens tall before it repeats
-const PULSARS: readonly Pulsar[] = [
-  { x: 0.07, y: 0.2, depth: 0.2, period: 1.6, tilt: 0.5, color: "150,210,255" },
-  { x: 0.9, y: 0.66, depth: 0.3, period: 0.9, tilt: -0.3, color: "214,170,255" },
-];
-const HOLE = { x: 0.9, y: 0.3, depth: 0.26, radius: 24 } as const;
+const STAR_LIMIT = 2800;
+const METEOR_LIMIT = 7;
 const GALAXY = { x: 0.06, y: 0.78, depth: 0.16, radius: 58 } as const;
 
 function pickColor(roll: number): string {
@@ -66,66 +53,6 @@ function pickColor(roll: number): string {
     if (roll <= sum) return color;
   }
   return "255,255,255";
-}
-
-/** A black hole as theory and the Event Horizon Telescope picture it: a dark shadow, a thin bright photon ring,
- *  and a hot disk whose far side is bent up and over the top by gravity. The side turning toward us is brighter. */
-function paintBlackHole(size: number, radius: number): HTMLCanvasElement {
-  const sprite = document.createElement("canvas");
-  sprite.width = sprite.height = size;
-  const c = sprite.getContext("2d");
-  if (!c) return sprite;
-  const mid = size / 2;
-  const doppler = c.createLinearGradient(mid - radius * 3.4, 0, mid + radius * 3.4, 0);
-  doppler.addColorStop(0, "rgba(255,246,224,0)");
-  doppler.addColorStop(0.16, "rgba(255,244,214,0.95)");
-  doppler.addColorStop(0.5, "rgba(255,190,110,0.85)");
-  doppler.addColorStop(0.84, "rgba(214,96,40,0.5)");
-  doppler.addColorStop(1, "rgba(160,60,30,0)");
-  // glow around everything
-  const glow = c.createRadialGradient(mid, mid, radius, mid, mid, radius * 4);
-  glow.addColorStop(0, "rgba(255,170,90,0.28)");
-  glow.addColorStop(1, "rgba(255,150,70,0)");
-  c.fillStyle = glow;
-  c.fillRect(0, 0, size, size);
-  // the far side of the disk, lifted into a halo around the shadow
-  c.strokeStyle = doppler;
-  c.lineWidth = radius * 0.5;
-  c.shadowColor = "rgba(255,180,100,0.9)";
-  c.shadowBlur = radius * 0.5;
-  c.beginPath();
-  c.ellipse(mid, mid - radius * 0.06, radius * 1.52, radius * 1.42, 0, 0, Math.PI * 2);
-  c.stroke();
-  // the shadow and its photon ring
-  c.shadowBlur = 0;
-  c.fillStyle = "#000";
-  c.beginPath();
-  c.arc(mid, mid, radius * 1.22, 0, Math.PI * 2);
-  c.fill();
-  c.strokeStyle = "rgba(255,236,200,0.95)";
-  c.lineWidth = 1.2;
-  c.beginPath();
-  c.arc(mid, mid, radius * 1.24, 0, Math.PI * 2);
-  c.stroke();
-  // the near side of the disk, crossing in front
-  c.shadowColor = "rgba(255,190,110,0.9)";
-  c.shadowBlur = radius * 0.4;
-  for (let band = 0; band < 5; band++) {
-    c.strokeStyle = doppler;
-    c.globalAlpha = 0.9 - band * 0.15;
-    c.lineWidth = radius * (0.2 - band * 0.025);
-    c.beginPath();
-    c.ellipse(mid, mid + radius * 0.1, radius * (1.7 + band * 0.42), radius * (0.2 + band * 0.07), 0, 0, Math.PI * 2);
-    c.stroke();
-  }
-  c.globalAlpha = 1;
-  c.shadowBlur = 0;
-  // hide the part of the near disk that passes behind the shadow's top half
-  c.fillStyle = "#000";
-  c.beginPath();
-  c.ellipse(mid, mid - radius * 0.3, radius * 1.16, radius * 0.92, 0, Math.PI, Math.PI * 2);
-  c.fill();
-  return sprite;
 }
 
 /** A far spiral galaxy: two arms of faint stars around a bright core, seen at a slant. */
@@ -169,13 +96,12 @@ export function Cosmos() {
     if (!canvas || !context) return;
 
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const hole = paintBlackHole(HOLE.radius * 9, HOLE.radius);
     const galaxy = paintGalaxy(GALAXY.radius * 2.4, GALAXY.radius);
     let width = 0;
     let height = 0;
     let stars: Star[] = [];
     const meteors: Meteor[] = [];
-    let nextMeteor = 0.8;
+    let nextMeteor = 0.4;
     let frame = 0;
     let last = 0;
     let clock = 0;
@@ -187,7 +113,7 @@ export function Cosmos() {
       canvas.width = Math.floor(width * ratio);
       canvas.height = Math.floor(height * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const count = Math.min(1500, Math.floor((width * height * SKY_SCREENS) / 1500));
+      const count = Math.min(STAR_LIMIT, Math.floor((width * height * SKY_SCREENS) / 820));
       stars = Array.from({ length: count }, () => {
         // most stars are faint; a few are bright, as in the real sky
         const magnitude = Math.random() ** 3.2;
@@ -216,29 +142,9 @@ export function Cosmos() {
       context.clearRect(0, 0, width, height);
       const scroll = window.scrollY;
 
-      // the far galaxy and the black hole sit behind the stars
+      // the far galaxy sits behind the stars
       const galaxyY = place(GALAXY.y, GALAXY.depth, scroll, galaxy.height);
       if (galaxyY < height) context.drawImage(galaxy, GALAXY.x * width - galaxy.width / 2, galaxyY);
-      const holeY = place(HOLE.y, HOLE.depth, scroll, hole.height);
-      if (holeY < height) {
-        const hx = Math.min(width - hole.width * 0.36, HOLE.x * width) - hole.width / 2;
-        context.globalAlpha = 0.9;
-        context.drawImage(hole, hx, holeY);
-        context.globalAlpha = 1;
-        if (!calm) {
-          // a hot clump circling in the disk
-          const turn = clock * 1.3;
-          const cx = hx + hole.width / 2 + Math.cos(turn) * HOLE.radius * 2.3;
-          const cy = holeY + hole.height / 2 + HOLE.radius * 0.1 + Math.sin(turn) * HOLE.radius * 0.3;
-          if (Math.sin(turn) > -0.2) {
-            context.fillStyle = `rgba(255,246,224,${0.5 + 0.4 * Math.cos(turn + Math.PI)})`;
-            context.beginPath();
-            context.arc(cx, cy, 1.8, 0, Math.PI * 2);
-            context.fill();
-          }
-        }
-      }
-
       for (const star of stars) {
         const y = place(star.y, star.depth, scroll, 4);
         if (y > height + 4) continue;
@@ -271,44 +177,12 @@ export function Cosmos() {
         }
       }
 
-      // pulsars: a spinning neutron star sweeps two beams around like a lighthouse; it flashes when a beam crosses us
-      for (const pulsar of PULSARS) {
-        const y = place(pulsar.y, pulsar.depth, scroll, 80);
-        if (y > height + 80) continue;
-        const x = pulsar.x * width;
-        const turn = calm ? 0.6 : (clock / pulsar.period) * Math.PI * 2;
-        const facing = Math.abs(Math.cos(turn));
-        const reach = 64 * (0.35 + 0.65 * Math.abs(Math.sin(turn)));
-        for (const side of [1, -1]) {
-          const angle = pulsar.tilt + (side > 0 ? 0 : Math.PI);
-          const tipX = x + Math.cos(angle) * reach * Math.sin(turn);
-          const tipY = y + Math.sin(angle) * reach - Math.cos(angle) * reach * 0.22 * Math.sin(turn);
-          const beam = context.createLinearGradient(x, y, tipX, tipY);
-          beam.addColorStop(0, `rgba(${pulsar.color},${0.5 + facing * 0.3})`);
-          beam.addColorStop(1, `rgba(${pulsar.color},0)`);
-          context.strokeStyle = beam;
-          context.lineWidth = 1.6 + facing * 1.6;
-          context.beginPath();
-          context.moveTo(x, y);
-          context.lineTo(tipX, tipY);
-          context.stroke();
-        }
-        const flash = facing ** 8;
-        const halo = context.createRadialGradient(x, y, 0, x, y, 10 + flash * 22);
-        halo.addColorStop(0, `rgba(255,255,255,${0.75 + flash * 0.25})`);
-        halo.addColorStop(0.25, `rgba(${pulsar.color},${0.35 + flash * 0.4})`);
-        halo.addColorStop(1, `rgba(${pulsar.color},0)`);
-        context.fillStyle = halo;
-        context.beginPath();
-        context.arc(x, y, 10 + flash * 22, 0, Math.PI * 2);
-        context.fill();
-      }
-
       if (calm) return;
       nextMeteor -= dt;
-      if (nextMeteor <= 0 && meteors.length < 4) {
+      if (nextMeteor <= 0 && meteors.length < METEOR_LIMIT) {
         const leftward = Math.random() < 0.7;
-        const pace = 420 + Math.random() * 520;
+        const fireball = Math.random() < 0.12; // now and then a slower, brighter one with a long tail
+        const pace = fireball ? 300 + Math.random() * 160 : 420 + Math.random() * 560;
         const slope = 0.25 + Math.random() * 0.5;
         meteors.push({
           x: width * (leftward ? 0.25 + Math.random() * 0.8 : Math.random() * 0.7),
@@ -316,11 +190,12 @@ export function Cosmos() {
           vx: (leftward ? -1 : 1) * pace,
           vy: pace * slope,
           life: 1,
-          fade: 0.9 + Math.random() * 1.1,
-          width: 1 + Math.random() * 1.4,
+          fade: fireball ? 0.45 : 0.9 + Math.random() * 1.1,
+          width: fireball ? 2.6 : 1 + Math.random() * 1.4,
           color: Math.random() < 0.25 ? "170,255,214" : Math.random() < 0.5 ? "214,190,255" : "255,244,214",
         });
-        nextMeteor = 0.7 + Math.random() * 2.1;
+        // mostly a steady trickle, sometimes two or three close together like a shower
+        nextMeteor = Math.random() < 0.3 ? 0.08 + Math.random() * 0.2 : 0.35 + Math.random() * 1.1;
       }
       for (let i = meteors.length - 1; i >= 0; i--) {
         const meteor = meteors[i];
@@ -329,8 +204,9 @@ export function Cosmos() {
         meteor.y += meteor.vy * dt;
         meteor.life -= dt * meteor.fade;
         const glow = Math.max(0, Math.sin(Math.max(0, meteor.life) * Math.PI));
-        const tailX = meteor.x - meteor.vx * 0.2;
-        const tailY = meteor.y - meteor.vy * 0.2;
+        const tail = meteor.width > 2.4 ? 0.42 : 0.2;
+        const tailX = meteor.x - meteor.vx * tail;
+        const tailY = meteor.y - meteor.vy * tail;
         const trail = context.createLinearGradient(meteor.x, meteor.y, tailX, tailY);
         trail.addColorStop(0, `rgba(${meteor.color},${glow.toFixed(3)})`);
         trail.addColorStop(1, `rgba(${meteor.color},0)`);

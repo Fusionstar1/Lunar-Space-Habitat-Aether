@@ -62,7 +62,7 @@ The two NASA files are large (about 320 MB and 165 MB) and are not in this repos
 
 ## The sky behind the pages
 
-`components/Cosmos.tsx` draws the stars, shooting stars, two pulsars, a black hole and a far galaxy over `public/assets/sky-deep.jpg`, a dimmed crop of NASA's Deep Star Map 2020. The objects are drawn the way astronomers picture them; they are not to scale and are not what you would see from the Moon. To calm it down, lower the star count or the shooting-star rate near the top of that file.
+`components/Cosmos.tsx` draws a dense field of stars, a steady stream of shooting stars and one far galaxy over `public/assets/sky-deep.jpg`, a dimmed crop of NASA's Deep Star Map 2020. The star count and shooting-star rate are chosen for looks. To calm it down, lower the star count or the shooting-star rate near the top of that file.
 
 ## Page switches
 
