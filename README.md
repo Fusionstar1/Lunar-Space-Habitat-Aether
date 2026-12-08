@@ -66,7 +66,7 @@ The two NASA files are large (about 320 MB and 165 MB) and are not in this repos
 
 ## Depth and light
 
-`components/Ambient.tsx` gives the site its layers: the backdrop, the top picture and the picture strip move at different speeds as you scroll (parallax), and a soft glow follows the cursor across the sky and the top picture. The film grain over the stars is the `.cosmos-grain` rule in `app/globals.css`; lower its `opacity` for less texture. `.cosmos-speckle` is the coarser speckled grain carried over from the retro version. All of it is off for visitors who ask for reduced motion.
+`components/Ambient.tsx` gives the site its layers: the backdrop, the top picture and the picture strip move at different speeds as you scroll (parallax). The still grain over the stars is the `.cosmos-grain` rule in `app/globals.css`; lower its `opacity` for less texture. `.cosmos-speckle` is the coarser speckled grain carried over from the retro version. All of it is off for visitors who ask for reduced motion.
 
 ## Page switches
 

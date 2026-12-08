@@ -38,7 +38,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 
 /* the real Milky Way (NASA Deep Star Map 2020), dimmed so the words stay easy to read */
 .cosmos-deep { position: absolute; inset: -4% -4% -24%; will-change: transform; background: url("/assets/sky-deep.jpg") center / cover no-repeat; opacity: 0.6; mix-blend-mode: screen; }
 .cosmos canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cosmos-grain { position: absolute; inset: -120px; opacity: 0.2; mix-blend-mode: screen; animation: grain 0.9s steps(1) infinite; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.cosmos-grain { position: absolute; inset: 0; opacity: 0.12; mix-blend-mode: screen; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
 /* ------------------------------------------------------------ type */
 h1, h2, h3 { font-family: var(--font-head); font-weight: 700; margin: 0; text-wrap: balance; }
@@ -468,18 +468,13 @@ html[data-switch="reveal"] main { transform: none; filter: none; transition: tra
 @media (max-width: 760px) { .decide { grid-template-columns: 1fr; } }
 
 /* ---- depth and light */
-/* film grain: the texture sits over the stars and flickers like film, so the sky is never flat */
-@keyframes grain { 0% { transform: translate(0, 0); } 17% { transform: translate(-46px, 28px); } 34% { transform: translate(34px, -52px); } 51% { transform: translate(-22px, -30px); } 68% { transform: translate(52px, 40px); } 85% { transform: translate(-58px, -12px); } }
+/* film grain: the texture sits still over the stars, so the sky is never flat */
 .frame::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.16; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-/* dynamic lighting: a soft glow that follows the cursor across the sky and across the top picture */
-.cosmos-light { position: absolute; left: 0; top: 0; width: 900px; height: 900px; border-radius: 50%; pointer-events: none; will-change: transform; mix-blend-mode: screen; background: radial-gradient(circle, rgba(224, 150, 255, 0.4) 0%, rgba(150, 115, 255, 0.18) 36%, rgba(98, 227, 179, 0.04) 55%, transparent 70%); transform: translate3d(60vw, -10vh, 0); }
-.frame::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(460px circle at var(--lx, 72%) var(--ly, 28%), rgba(240, 200, 255, 0.34), rgba(180, 135, 255, 0.12) 45%, transparent 70%); }
 .frame-image { will-change: transform; transform: scale(1.12); }
-@media (prefers-reduced-motion: reduce) { .cosmos-grain { animation: none; } .frame-image { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .frame-image { transform: none; } }
 
 /* the speckled paper grain from the retro version, laid over the stars: coarse, high-contrast flecks, tinted lilac here */
-.cosmos-speckle { position: absolute; inset: -120px; pointer-events: none; opacity: 0.42; mix-blend-mode: screen; animation: grain 1.4s steps(1) infinite reverse; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .86 0 0 0 0 .78 0 0 0 0 1 0 0 0 9 -5.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)' opacity='.5'/%3E%3C/svg%3E"); }
-@media (prefers-reduced-motion: reduce) { .cosmos-speckle { animation: none; } }
+.cosmos-speckle { position: absolute; inset: -120px; pointer-events: none; opacity: 0.2; mix-blend-mode: screen; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .86 0 0 0 0 .78 0 0 0 0 1 0 0 0 9 -5.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)' opacity='.5'/%3E%3C/svg%3E"); }
 
 /* ---- camera check-in demo */
 .scan { margin: 22px 0 8px; border: 1px solid var(--line); border-radius: var(--radius-frame); background: rgba(17, 10, 32, 0.82); backdrop-filter: blur(10px); overflow: hidden; }
