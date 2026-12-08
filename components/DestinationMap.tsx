@@ -8,8 +8,8 @@ import { SITE } from "@/content/site";
 import { SPRING } from "./motion";
 
 /**
- * The home page map, on one screen: the Moon sits at the bottom with the habitat on it, and the other pages are
- * stops around it. Positions and sizes are pixels on a 1480 × 832 map, turned into percentages and container
+ * The top of the home page: the title first, then, one scroll down, a map that fills the screen. On the map the
+ * Moon sits at the bottom with the habitat on it, and the other pages are stops around it. Positions and sizes are pixels on a 1480 × 832 map, turned into percentages and container
  * units so the whole thing scales as one piece.
  *
  * The thin line design behind the stops is a picture (public/assets/map-lines.svg) drawn by tools/map_lines.py.
@@ -18,6 +18,8 @@ import { SPRING } from "./motion";
  */
 
 const MAP = { width: 1480, height: 832 } as const;
+
+const LINES: readonly { text: string; accent?: boolean }[] = [{ text: "A home on the Moon" }, { text: "that looks after" }, { text: "its crew.", accent: true }];
 
 interface Stop {
   href: string;
@@ -55,12 +57,26 @@ const cqw = (pixels: number) => `${((pixels / MAP.width) * 100).toFixed(3)}cqw`;
 export function DestinationMap() {
   return (
     <section className="dm" aria-label="Aether: map of the site">
-      <nav className="dm-map" aria-label="Destinations">
-        <div className="dm-head">
-          <span className="micro">{SITE.program}</span>
-          <h1>A home on the Moon that looks after its crew</h1>
-        </div>
+      <div className="dm-title">
+        <span className="micro">{SITE.program}</span>
+        <h1 className="hero-title" aria-label="A home on the Moon that looks after its crew.">
+          {LINES.map((line, index) => (
+            <span key={line.text} className="hero-line" aria-hidden="true">
+              <motion.span className={line.accent ? "is-accent" : undefined} initial={{ y: "105%" }} animate={{ y: 0 }} transition={{ ...SPRING, delay: 0.1 + index * 0.09 }}>
+                {line.text}
+              </motion.span>
+            </span>
+          ))}
+        </h1>
+        <motion.p className="dm-copy" initial={{ opacity: 0, y: 12, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ ...SPRING, delay: 0.45 }}>
+          Aether is a two-floor lunar habitat with an AI agent that learns how each astronaut is doing and adjusts the light, air and sound to help.
+        </motion.p>
+        <motion.a className="dm-cue micro" href="#map" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }}>
+          Scroll to pick a destination
+        </motion.a>
+      </div>
 
+      <nav id="map" className="dm-map" aria-label="Destinations">
         <div className="dm-ground">
           <Image className="dm-moon" src="/assets/moon-top.webp" alt="" width={1700} height={850} unoptimized priority />
         </div>
@@ -74,7 +90,8 @@ export function DestinationMap() {
             className="dm-node"
             style={{ left: pct(stop.x, MAP.width), top: pct(stop.y, MAP.height), "--s": cqw(stop.size), "--t": stop.tint } as CSSProperties}
             initial={{ opacity: 0, scale: 0.9, filter: "blur(8px)" }}
-            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+            whileInView={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+            viewport={{ once: true, amount: 0.3 }}
             transition={{ ...SPRING, delay: 0.1 + index * 0.06 }}
           >
             <Link href={stop.href} data-switch="warp">
@@ -103,7 +120,7 @@ export function DestinationMap() {
           </div>
         ))}
 
-        <motion.div className="dm-node is-habitat" style={{ left: pct(HABITAT.x, MAP.width), top: pct(HABITAT.y, MAP.height) }} initial={{ opacity: 0, scale: 0.8, filter: "blur(10px)" }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }} transition={{ ...SPRING, delay: 0.05 }}>
+        <motion.div className="dm-node is-habitat" style={{ left: pct(HABITAT.x, MAP.width), top: pct(HABITAT.y, MAP.height) }} initial={{ opacity: 0, scale: 0.8, filter: "blur(10px)" }} whileInView={{ opacity: 1, scale: 1, filter: "blur(0px)" }} viewport={{ once: true, amount: 0.3 }} transition={{ ...SPRING, delay: 0.05 }}>
           <Link href="/habitat" data-switch="warp">
             <span className="dm-disc">
               <Image src="/assets/scene-electronics.jpg" alt="" fill unoptimized sizes="200px" style={{ objectPosition: "38% 62%" }} />

@@ -545,16 +545,20 @@ html[data-switch="reveal"] main { transform: none; filter: none; transition: tra
 }
 @media (prefers-reduced-motion: reduce) { .scan-line, .scan-point { animation: none; opacity: 0.9; } .scan-line { display: none; } }
 
-/* ---- home: the destination map. One screen: the Moon and habitat at the bottom, the other pages as stops above.
-   Everything is placed on a 1480 x 832 map and sized in cqw (1cqw = 14.8 map pixels), so it scales as one piece. */
-.dm { position: relative; left: 50%; translate: -50% 0; width: min(100vw - 36px, 1480px); container-type: inline-size; margin-top: 4px; margin-bottom: 30px; }
+/* ---- home: the title, then one scroll down a destination map that fills the screen.
+   Everything on the map is placed on a 1480 x 832 map and sized in cqw (1cqw = 14.8 map pixels), so it scales as one piece. */
+.dm { position: relative; left: 50%; translate: -50% 0; width: 100vw; margin-bottom: 30px; }
 /* the map is wider than the text column; let it out of main's side clipping (the body still clips the page) */
 main:has(.dm) { overflow-x: visible; }
 @supports not selector(:has(*)) { .dm { left: 0; translate: none; width: 100%; } }
-.dm-map { position: relative; aspect-ratio: 1480 / 832; }
-.dm-head { position: absolute; left: 2.97cqw; top: 3.4cqw; z-index: 3; max-width: 34cqw; }
-.dm-head .micro { display: block; margin-bottom: 0.6cqw; color: var(--aurora); font-size: clamp(0.52rem, 0.74cqw, 0.7rem); }
-.dm-head h1 { margin: 0; font-family: var(--font-head); font-weight: 500; font-size: clamp(0.66rem, 0.95cqw, 0.92rem); line-height: 1.5; letter-spacing: 0.16em; text-transform: uppercase; color: #cdbff0; }
+.dm-title { display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; width: min(100% - 36px, 1160px); min-height: calc(100vh - 150px); min-height: calc(100svh - 150px); margin: 0 auto; padding: 30px 0 40px; }
+.dm-title > * { max-width: 760px; }
+.dm-title .micro { display: block; margin-bottom: 18px; color: var(--aurora); }
+.dm-copy { margin: 26px 0 0; max-width: 40ch; font-size: 1.12rem; line-height: 1.4; color: #fff; }
+.dm-cue { align-self: flex-start; margin: 38px 0 0; color: var(--aurora); text-decoration: none; }
+.dm-cue::after { content: ""; display: inline-block; vertical-align: middle; width: 1px; height: 34px; margin-left: 14px; background: linear-gradient(180deg, var(--aurora), transparent); }
+/* as wide as the window, but never taller than the screen under the menu bar, so the whole map is visible at once */
+.dm-map { position: relative; container-type: inline-size; aspect-ratio: 1480 / 832; width: min(100vw, (100vh - 66px) * 1.779); width: min(100vw, (100svh - 66px) * 1.779); margin: 0 auto; scroll-margin-top: 62px; }
 .dm-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .dm-ground { position: absolute; left: 0; right: 0; top: 40%; bottom: 0; overflow: hidden; pointer-events: none; -webkit-mask: linear-gradient(180deg, #000 70%, transparent 100%), linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(180deg, #000 70%, transparent 100%), linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-composite: intersect; }
 .dm-moon { position: absolute; left: 50%; top: 14.05cqw; width: 128.4cqw; max-width: none; height: auto; translate: -50% 0; will-change: translate; filter: drop-shadow(0 -6px 26px rgba(214, 226, 255, 0.7)) drop-shadow(0 -30px 90px rgba(170, 140, 255, 0.5)); }
@@ -583,10 +587,8 @@ main:has(.dm) { overflow-x: visible; }
 .dm-credit { position: absolute; left: 2.97cqw; bottom: 1.1cqw; margin: 0; opacity: 0.7; z-index: 2; }
 @media (max-width: 760px) {
   /* on a phone the stops become a grid, with the habitat and the Moon under them */
-  .dm-map { aspect-ratio: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 26px 10px; padding-bottom: 46cqw; }
-  .dm-head { position: static; grid-column: 1 / -1; max-width: none; padding: 18px 0 4px; }
-  .dm-head h1 { font-size: 0.82rem; }
-  .dm-head .micro { font-size: 0.6rem; margin-bottom: 8px; }
+  .dm-map { aspect-ratio: auto; width: auto; margin: 0 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 26px 10px; padding-bottom: 46cqw; }
+  .dm-title { min-height: 0; padding: 26px 0 30px; }
   .dm-lines, .dm-side { display: none; }
   .dm-node { position: static; translate: none; width: auto; --s: 26cqw !important; }
   .dm-node b { font-size: 0.68rem; letter-spacing: 0.2em; white-space: normal; text-align: center; margin-top: 12px; }
