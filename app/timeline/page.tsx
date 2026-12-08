@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Timeline" };
 export default function TimelinePage() {
   return (
     <>
-      <PageIntro title="Timeline" path="/timeline" scene="low">
+      <PageIntro title="Timeline" path="/timeline" scene="timeline">
         <p>We ran an accelerated schedule through the fall so the rest of the year can go into version 2 of the model, the electronics and the AI agent.</p>
       </PageIntro>
 

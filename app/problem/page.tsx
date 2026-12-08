@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Problem & Research" };
 export default function ProblemPage() {
   return (
     <>
-      <PageIntro title="Problem & research" accent="research" path="/problem" scene="wide">
+      <PageIntro title="Problem & research" accent="research" path="/problem" scene="problem">
         <p>The problem statement, the requirements we are designing to, how we chose our approach, what already exists, and the patents and articles we read.</p>
       </PageIntro>
 

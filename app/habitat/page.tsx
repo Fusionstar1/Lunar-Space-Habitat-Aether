@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Habitat" };
 export default function HabitatPage() {
   return (
     <>
-      <PageIntro title="The habitat" accent="habitat" path="/habitat" scene="exploded">
+      <PageIntro title="The habitat" accent="habitat" path="/habitat" scene="habitat">
         <p>
           Version 2 of Aether is a two-floor home on the Moon. The lower floor is a rigid module that arrives pre-built: it is the work floor, with the kitchen, storage and life support. The upper floor is an inflatable: it is quiet-only, with the crew quarters and a lounge, and a working greenhouse wraps around it.
         </p>

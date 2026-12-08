@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Team" };
 export default function TeamPage() {
   return (
     <>
-      <PageIntro title="The team" accent="team" path="/team" scene="wide">
+      <PageIntro title="The team" accent="team" path="/team" scene="team">
         <p>
           We are students at the {SITE.school}, competing in the NASA HUNCH {SITE.tracks}.
         </p>

@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "AI & Sound" };
 export default function AiPage() {
   return (
     <>
-      <PageIntro title="AI & sound" accent="sound" path="/ai" scene="low">
+      <PageIntro title="AI & sound" accent="sound" path="/ai" scene="ai">
         <p>
           We are building our own AI agent for the habitat. It learns as the astronauts use the house, so over time it becomes unique to that crew. The walkthrough below shows how it is meant to run, room by room. This is the plan; the agent is not built yet.
         </p>

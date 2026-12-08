@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Electronics" };
 export default function ElectronicsPage() {
   return (
     <>
-      <PageIntro title="Electronics" path="/electronics" scene="wide">
+      <PageIntro title="Electronics" path="/electronics" scene="electronics">
         <p>
           The model runs on one ESP32. The controller sits on a tray at the front of the board, and each sensor and actuator sits in the room it belongs to: the sensor in life support, the mist maker and pump in the airlock, the lights upstairs.
         </p>

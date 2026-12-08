@@ -23,7 +23,7 @@ export function HomeHero() {
   return (
     <>
       <section className="frame hero">
-        <Image className="frame-image" src="/assets/scene-hero.jpg" alt="Render of the two-floor Aether habitat on the lunar surface, lit by a low Sun" fill priority unoptimized />
+        <Image className="frame-image" src="/assets/scene-home.jpg" alt="The Aether habitat at night on the lunar surface, lit warm from inside, with a glowing light loop around its upper floor and a purple galaxy overhead" fill priority unoptimized />
         <div className="frame-shade" />
         <div className="frame-top">
           <span className="tick">01 / 07</span>

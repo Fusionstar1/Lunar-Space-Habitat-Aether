@@ -2,7 +2,7 @@
 
 The Aether project website: NASA HUNCH 2026–27, Frisco ISD Career and Technical Education Center.
 
-Built with Next.js (App Router), TypeScript, three.js for the 3D model and Motion for the animations. The look is retro art deco with a high-tech edge: charcoal paper with grain, cream ink and ochre, Limelight capitals for headings and the nav, Josefin Sans for text and IBM Plex Mono for small labels. All fonts are bundled through `@fontsource`, so the build needs no network access.
+Built with Next.js (App Router), TypeScript, three.js for the 3D model and Motion for the animations. The look is night on the lunar surface under a purple galaxy: near-black violet, Space Grotesk headings, Inter Tight text, IBM Plex Mono labels, and a pink-to-violet accent. It is set by the tokens at the top of `app/globals.css`. The fonts are bundled with the site. The pages are static; the only server code is the small room-chat endpoint. It runs on Vercel's Hobby plan.
 
 ## Put it on Vercel
 
@@ -49,9 +49,20 @@ Things to know: every AI answer costs a little money on that key, and the site i
 
 `tools/cad_gym_update.py` is the script that applied the gym, galley and lab changes to the CAD pieces in `public/cad/` and redrew `public/assets/floor1_plan.jpg`. It needs the original piece files, which are not in this repository.
 
-## The lunar renders
+## The pictures at the top of each page
 
-The pictures at the top of each page (`public/assets/scene-*.jpg`) are renders of our own habitat model on a generated lunar surface. `tools/lunar_scene.html` is the three.js scene that produced them (terrain, craters, low Sun, stars); the color grade and film grain were added afterward.
+`public/assets/scene-<page>.jpg`, one per page. They are made with `tools/moon_scene.html` and graded with `tools/galaxy_grade.py`.
+
+- **Ground and mountains:** NASA LOLA elevation data for the lunar south pole (CGI Moon Kit, `ldem_64_uint`), cut out by `tools/dem_patch.py`. The view is from about 88.2°S, 153°W, picked for its skyline; it is not our stated landing site. The data has one sample about every 470 m, so small craters and rocks are generated.
+- **Sky:** NASA Deep Star Map 2020, tinted toward violet. Its brightness and angle are chosen for looks; with the Sun up you would not see stars like this.
+- **Habitat:** our own CAD from `public/cad`, lit from inside. The glowing loop is the WS2812B strip from our electronics plan; the interior lighting and the sound rings are artwork.
+- **Neighbors:** a crewed lander, rovers, three small robots, an excavator, solar masts, a communications mast, cargo landers and a power unit. They stand for the kinds of hardware NASA describes for a south-pole base and are simple stand-ins, not models of real vehicles.
+
+The two NASA files are large (about 320 MB and 165 MB) and are not in this repository. To re-render, place `southpole_1536_200m.f32` and `sky.jpg` in a `__data` folder next to the site, serve the folder, and open `tools/moon_scene.html?shot=home`. Check NASA's media guidelines for the credit line before publishing.
+
+## Page switches
+
+`components/PageSwitch.tsx` and `lib/transition.ts`. Most pages use a star jump. Habitat opens through airlock doors, AI & Sound arrives on rings and level bars, Electronics powers on behind a rainbow light bar. To give another page its own switch, add a line to `KIND_BY_PATH` in `lib/transition.ts`. Visitors who ask their device for reduced motion get plain links.
 
 ## Add the Portfolio section later
 
@@ -69,12 +80,3 @@ npm run typecheck  # TypeScript check
 npm test           # unit tests (CAD decoder, room picking, chat answers)
 npm run build      # the same build Vercel runs
 ```
-
-
-## The ticket, the punch and the newspaper switch
-
-- **Front page**: `components/Ticket.tsx` draws the home page as a one-way train ticket to the Moon. "The Lunar Line", "Hotel Aether" and the ticket number are theme flavor, not project facts. The four fields at the bottom are real project facts; edit them in `FIELDS` at the top of that file.
-- **Hole punch**: pressing "Board: the habitat" punches the ticket three times and then starts the page switch.
-- **Page switch**: `components/GazetteTransition.tsx` catches clicks on links between the seven pages and plays a camera move across one newspaper sheet, "The Aether Gazette" (about 2 seconds; change `GAZETTE_MS` in `lib/gazette.ts`). Headlines and article text live in `content/gazette.ts` and restate facts from the site, so update them when the facts change. When you add a page (for example Portfolio), add a story there too, or links to it will switch without the newspaper.
-- Visitors who ask their device for reduced motion get neither animation; links simply open.
-- **Pictures**: `public/assets/scene-*.jpg` are poster-style pictures made from our own CAD with `tools/retro_poster.py`.
