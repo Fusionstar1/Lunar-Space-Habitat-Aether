@@ -53,28 +53,14 @@ export const RESEARCH_GROUPS: readonly ResearchGroup[] = [
         docs: [
           { id: "gantt", title: "Aether project schedule (Gantt chart)", author: "Sanjit Akula and Yasho Chopperla", about: "The full-year schedule for the project, laid out against the course deliverables." },
         ],
-        reflections: [
-          {
-            by: "Sanjit Akula",
-            paragraphs: [
-              "This document was created to organize the entire Aether project across the 2026–2027 school year. It outlines the different phases of the project, from initial problem identification and research to design, prototype development, testing, presentations, and final reflections. It also includes individual assignments and shared HUNCH milestones. As the project developed, the timeline helped us track completed work and understand what needed to happen next. We were able to coordinate our EDD assignments with the additional requirements of NASA HUNCH. Creating this schedule taught me how important time management and planning are when working on a large engineering project. It also gave us a way to break a complicated project into smaller, more manageable tasks.",
-            ],
-          },
-        ],
+        reflections: [],
       },
       {
         title: "Team name and logo",
         docs: [
           { id: "logo", title: "Team name and logo", author: "Sanjit Akula and Yasho Chopperla", about: "The Aether name and the logo we use on the model, the board and this site." },
         ],
-        reflections: [
-          {
-            by: "Sanjit Akula",
-            paragraphs: [
-              "This assignment involved developing the identity of our NASA HUNCH project. Yasho and I chose the name Aether for our Lunar Smart Habitat project and created a logo representing the concept. The design includes a lunar habitat, the Earth in the background, a space-inspired environment, and the Aether name alongside NASA HUNCH. I wanted the logo to communicate the project's connection to space exploration while giving our team a recognizable identity. This assignment was important because it helped establish the visual identity of our project and made our presentations, website, and other materials feel connected.",
-            ],
-          },
-        ],
+        reflections: [],
       },
       {
         title: "Team norms",
