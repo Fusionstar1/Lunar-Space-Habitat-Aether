@@ -20,7 +20,8 @@ type Phase = "cover" | "hold" | "reveal";
 
 interface Job {
   id: number;
-  href: string;
+  href: string; // the page path, used to pick the switch and to know when the page has arrived
+  to: string; // the full address to open, including any ?room= part
   kind: SwitchKind;
   label: string;
 }
@@ -128,13 +129,13 @@ export function PageSwitch() {
   const counter = useRef(0);
 
   const start = useCallback(
-    (href: string, forced?: SwitchKind) => {
+    (href: string, forced?: SwitchKind, query = "") => {
       if (busy.current || !ROUTES.has(href) || href === window.location.pathname) return;
       busy.current = true;
       counter.current += 1;
       router.prefetch(href);
       setPhase("cover");
-      setJob({ id: counter.current, href, kind: forced ?? switchKind(href), label: ROUTES.get(href) ?? "" });
+      setJob({ id: counter.current, href, to: href + query, kind: forced ?? switchKind(href), label: ROUTES.get(href) ?? "" });
     },
     [router],
   );
@@ -145,13 +146,15 @@ export function PageSwitch() {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const anchor = event.target instanceof Element ? event.target.closest("a") : null;
       if (!anchor || anchor.hasAttribute("download") || (anchor.target && anchor.target !== "_self")) return;
+      // a link can ask to be left alone for this click (a floor button on the home map opens its rooms on the first tap)
+      if (anchor.dataset.hold !== undefined) return;
       const url = new URL(anchor.href, window.location.href);
       if (url.origin !== window.location.origin || url.pathname === window.location.pathname || !ROUTES.has(url.pathname)) return;
       if (busy.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       event.preventDefault();
       event.stopPropagation();
       // a link can ask for the light-speed jump whatever its page usually gets (the home map does)
-      start(url.pathname, anchor.dataset.switch === "warp" ? "warp" : undefined);
+      start(url.pathname, anchor.dataset.switch === "warp" ? "warp" : undefined, url.search);
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
@@ -162,7 +165,7 @@ export function PageSwitch() {
     if (!job) return;
     const covered = window.setTimeout(() => {
       setPhase("hold");
-      router.push(job.href);
+      router.push(job.to);
     }, SWITCH_MS[job.kind].cover);
     const safety = window.setTimeout(() => setPhase("reveal"), SWITCH_SAFETY_MS);
     return () => {

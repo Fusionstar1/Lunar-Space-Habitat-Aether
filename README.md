@@ -72,6 +72,8 @@ The two NASA files are large (about 320 MB and 165 MB) and are not in this repos
 
 `components/DestinationMap.tsx` is the top of the home page: the title first, then one scroll down a map that fills the screen, with the Moon and habitat at the bottom and the other pages as stops around it. To add a page (for example Portfolio), add one entry to `STOPS` with a position on the 1480 × 832 map, a size, a color, a picture and an icon. The thin line design behind the stops is `public/assets/map-lines.svg`, drawn by `tools/map_lines.py`; if you move or add a stop, make the same change in that script and run `python3 tools/map_lines.py` so no line runs through a circle. The Moon picture (`public/assets/moon-top.webp`) is made from NASA's Lunar Reconnaissance Orbiter color map. Links on the map always use the light-speed jump.
 
+The small buttons on the Moon open the Habitat page straight on a floor or room: Greenhouse goes to the greenhouse, and Floor 1 and Floor 2 show their rooms in a ring (hover with a mouse, focus with the keyboard, or tap once on a touch screen). The links look like `/habitat?room=gym` or `/habitat?floor=2`; `lib/roomLink.ts` builds and reads them, and an address that names no real room is ignored. Any other page can link to a room the same way.
+
 ## Page switches
 
 `components/PageSwitch.tsx` and `lib/transition.ts`. Most pages use a star jump. Habitat opens through airlock doors, AI & Sound arrives on rings and level bars, Electronics powers on behind a rainbow light bar. To give another page its own switch, add a line to `KIND_BY_PATH` in `lib/transition.ts`. Visitors who ask their device for reduced motion get plain links.

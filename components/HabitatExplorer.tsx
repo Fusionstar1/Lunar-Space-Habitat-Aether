@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { FLOORS, ROOMS, roomAt, type FloorId, type Room } from "@/content/rooms";
+import { parseRoomLink } from "@/lib/roomLink";
 import { createRoomMarker, createStage, FLOOR_TOP_MM, PLAN_DEPTH_M, PLAN_WIDTH_M, placeLabels, WALL_MM, type Stage } from "@/lib/stage";
 import { GlowButton, PressButton, SPRING, Stagger, StaggerItem } from "./motion";
 import { RoomChatDrawer } from "./RoomChat";
@@ -36,6 +37,8 @@ function applyView(stage: Stage, mode: ViewMode, room: Room | null) {
 }
 
 export function HabitatExplorer() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const linked = useRef(false); // the page was opened by a link to a floor or room
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<Stage | null>(null);
   const labelRefs = useRef(new Map<string, HTMLButtonElement>());
@@ -54,6 +57,22 @@ export function HabitatExplorer() {
     setMode(next);
     setRoomId(null);
   };
+
+  // A link such as /habitat?room=greenhouse (the home map makes these) opens straight on that room.
+  useEffect(() => {
+    const target = parseRoomLink(window.location.search);
+    if (!target) return;
+    setMode(target.floor);
+    setRoomId(target.roomId);
+    linked.current = true;
+  }, []);
+
+  // Bring the model into view for such a link, and again once it has loaded (the page above it can still be settling).
+  useEffect(() => {
+    if (!linked.current) return;
+    const frame = requestAnimationFrame(() => sectionRef.current?.scrollIntoView({ block: "start" }));
+    return () => cancelAnimationFrame(frame);
+  }, [loadState, roomId]);
 
   // A chat belongs to one room; close it when the room changes.
   useEffect(() => setChatOpen(false), [roomId]);
@@ -155,7 +174,7 @@ export function HabitatExplorer() {
   };
 
   return (
-    <section className="explorer" aria-label="Interactive habitat model">
+    <section ref={sectionRef} className="explorer" aria-label="Interactive habitat model">
       <div className="explorer-stage">
         <canvas ref={canvasRef} aria-label="3D CAD model of the habitat. Drag to turn it in any direction. Click a floor, then a room." />
         {loadState === "loading" ? <p className="viewer-msg">Loading the CAD model…</p> : null}

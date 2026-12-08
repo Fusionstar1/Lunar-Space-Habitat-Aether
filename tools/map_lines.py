@@ -87,7 +87,8 @@ pts = ' '.join(f'{EX+math.cos(rad(-90+i*45))*(20 if i%2==0 else 6):.1f},{EY+math
 g += f'<polygon points="{pts}" opacity=".8"/><path d="M{EX-150} {EY} H{EX-44}" opacity="{SOLID}"/>' + dia(EX - 156, EY, 4)
 # horizon arc, level marks low on the Moon, corner brackets
 g += rawarc(740, 1458, 1010, -128, -52, f'opacity="{SOFT}"')[0] + ''.join(f'<line x1="{740+math.cos(rad(a))*1010:.1f}" y1="{1458+math.sin(rad(a))*1010:.1f}" x2="{740+math.cos(rad(a))*1017:.1f}" y2="{1458+math.sin(rad(a))*1017:.1f}" opacity="{SOFT}"/>' for a in range(-126, -53, 3))
-for sx in (-1, 1): g += f'<path d="M{HX+sx*250} 742 H{HX+sx*390}" opacity="{SOLID}"/><path d="M{HX+sx*402} 742 H{HX+sx*460}" stroke-dasharray="3 5" opacity="{SOLID}"/>' + dia(HX + sx * 244, 742, 4)
+# (kept low, at y = 786, so they clear the Floor 2 button and its label)
+for sx in (-1, 1): g += f'<path d="M{HX+sx*250} 786 H{HX+sx*390}" opacity="{SOLID}"/><path d="M{HX+sx*402} 786 H{HX+sx*460}" stroke-dasharray="3 5" opacity="{SOLID}"/>' + dia(HX + sx * 244, 786, 4)
 for x, y, sx, sy in ((30, 118, 1, 1), (1450, 118, -1, 1), (30, 790, 1, -1), (1450, 790, -1, -1)): g += f'<path d="M{x} {y+sy*26} V{y} H{x+sx*26}" opacity="{SOLID}"/><path d="M{x+sx*36} {y} H{x+sx*70}" stroke-dasharray="3 5" opacity="{SOLID}"/>'
 svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 832" fill="none" stroke="#fff" stroke-width="1">'
        '<style>*{vector-effect:non-scaling-stroke}</style>' + g + '</svg>')
