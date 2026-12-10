@@ -6,7 +6,7 @@ import pageData from "@/content/researchPages.json";
 import { Reveal } from "./motion";
 
 /**
- * The research documents on the Problem & Research page: every document as a card, grouped by step,
+ * The research documents on the Research page: every document as a card, grouped by step,
  * with each person's reflection on that step under it.
  * Clicking a card opens the real PDF in a new browser tab, where the browser's own PDF reader handles
  * scrolling, zooming and saving. The PDFs are in public/research/files (made by tools/research_build.py).

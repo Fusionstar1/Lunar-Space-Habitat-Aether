@@ -4,7 +4,7 @@ Run from the project folder:  python3 tools/map_lines.py
 The stops below must match STOPS in components/DestinationMap.tsx (same 1480 x 832 map).
 Every line is clipped so it never runs through a circle or its label; pieces shorter than about 50 px are dropped.
 """
-import math
+import math, re
 HX, HY = 740, 500
 ORB = {  # name: (x, y, size, label)
     'problem': (176, 205, 164, 'PROBLEM & RESEARCH'), 'ai': (470, 299, 140, 'AI & SOUND'),
@@ -92,5 +92,13 @@ for sx in (-1, 1): g += f'<path d="M{HX+sx*250} 786 H{HX+sx*390}" opacity="{SOLI
 for x, y, sx, sy in ((30, 118, 1, 1), (1450, 118, -1, 1), (30, 790, 1, -1), (1450, 790, -1, -1)): g += f'<path d="M{x} {y+sy*26} V{y} H{x+sx*26}" opacity="{SOLID}"/><path d="M{x+sx*36} {y} H{x+sx*70}" stroke-dasharray="3 5" opacity="{SOLID}"/>'
 svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 832" fill="none" stroke="#fff" stroke-width="1">'
        '<style>*{vector-effect:non-scaling-stroke}</style>' + g + '</svg>')
+open('public/assets/map-lines.svg', 'w').write(svg)
+# The home page draws these as hairlines with no end dots, no corner brackets and no small star
+# (the sun medallion in components/SunCrest.tsx sits at the top instead).
+svg = re.sub(r'<circle[^>]*fill="#fff"[^>]*/>', '', svg)
+svg = re.sub(r'<polygon[^>]*/>', '', svg)
+svg = re.sub(r'<circle cx="740" cy="62"[^>]*/>', '', svg)
+svg = re.sub(r'<path d="M(30|1450|66|1414) (118|144|790|764)[^>]*/>', '', svg)
+svg = svg.replace('stroke-width="1"', 'stroke-width="0.7"', 1)
 open('public/assets/map-lines.svg', 'w').write(svg)
 print('map-lines.svg', len(svg), 'bytes')

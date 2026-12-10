@@ -43,7 +43,7 @@ const STAR_COLORS: readonly (readonly [string, number])[] = [
 const FRAME_MS = 1000 / 30;
 const SKY_SCREENS = 2.2; // the sky is this many screens tall before it repeats
 const STAR_LIMIT = 2800;
-const METEOR_LIMIT = 7;
+const METEOR_LIMIT = 2;
 const GALAXY = { x: 0.06, y: 0.78, depth: 0.16, radius: 58 } as const;
 
 function pickColor(roll: number): string {
@@ -101,7 +101,7 @@ export function Cosmos() {
     let height = 0;
     let stars: Star[] = [];
     const meteors: Meteor[] = [];
-    let nextMeteor = 0.4;
+    let nextMeteor = 3;
     let frame = 0;
     let last = 0;
     let clock = 0;
@@ -181,8 +181,8 @@ export function Cosmos() {
       nextMeteor -= dt;
       if (nextMeteor <= 0 && meteors.length < METEOR_LIMIT) {
         const leftward = Math.random() < 0.7;
-        const fireball = Math.random() < 0.12; // now and then a slower, brighter one with a long tail
-        const pace = fireball ? 300 + Math.random() * 160 : 420 + Math.random() * 560;
+        const fireball = Math.random() < 0.04; // now and then a slower, brighter one with a long tail
+        const pace = fireball ? 700 + Math.random() * 200 : 1100 + Math.random() * 800;
         const slope = 0.25 + Math.random() * 0.5;
         meteors.push({
           x: width * (leftward ? 0.25 + Math.random() * 0.8 : Math.random() * 0.7),
@@ -190,12 +190,12 @@ export function Cosmos() {
           vx: (leftward ? -1 : 1) * pace,
           vy: pace * slope,
           life: 1,
-          fade: fireball ? 0.45 : 0.9 + Math.random() * 1.1,
-          width: fireball ? 2.6 : 1 + Math.random() * 1.4,
+          fade: fireball ? 1.1 : 1.8 + Math.random() * 1.4,
+          width: fireball ? 1.5 : 0.55 + Math.random() * 0.45,
           color: Math.random() < 0.25 ? "170,255,214" : Math.random() < 0.5 ? "214,190,255" : "255,244,214",
         });
         // mostly a steady trickle, sometimes two or three close together like a shower
-        nextMeteor = Math.random() < 0.3 ? 0.08 + Math.random() * 0.2 : 0.35 + Math.random() * 1.1;
+        nextMeteor = 5 + Math.random() * 9; // rare: one every several seconds
       }
       for (let i = meteors.length - 1; i >= 0; i--) {
         const meteor = meteors[i];
@@ -204,7 +204,7 @@ export function Cosmos() {
         meteor.y += meteor.vy * dt;
         meteor.life -= dt * meteor.fade;
         const glow = Math.max(0, Math.sin(Math.max(0, meteor.life) * Math.PI));
-        const tail = meteor.width > 2.4 ? 0.42 : 0.2;
+        const tail = meteor.width > 1.4 ? 0.22 : 0.13;
         const tailX = meteor.x - meteor.vx * tail;
         const tailY = meteor.y - meteor.vy * tail;
         const trail = context.createLinearGradient(meteor.x, meteor.y, tailX, tailY);
@@ -219,7 +219,7 @@ export function Cosmos() {
         context.stroke();
         context.fillStyle = `rgba(255,255,255,${(glow * 0.9).toFixed(3)})`;
         context.beginPath();
-        context.arc(meteor.x, meteor.y, meteor.width * 0.9, 0, Math.PI * 2);
+        context.arc(meteor.x, meteor.y, meteor.width * 0.55, 0, Math.PI * 2);
         context.fill();
         if (meteor.life <= 0) meteors.splice(i, 1);
       }

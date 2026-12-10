@@ -1,5 +1,5 @@
 /**
- * The research documents shown at the bottom of the Problem & Research page.
+ * The research documents shown at the bottom of the Research page.
  * Groups hold steps; a step holds one or more documents and, where we wrote one, a reflection on that step.
  *
  * The pictures of each page are made by tools/research_build.py, which also writes content/researchPages.json.

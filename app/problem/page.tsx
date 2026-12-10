@@ -4,7 +4,7 @@ import { ResearchLibrary } from "@/components/ResearchLibrary";
 import { RESEARCH_DOCS } from "@/content/research";
 import { CHALLENGE_ASKS, REQUIREMENTS } from "@/content/problem";
 
-export const metadata: Metadata = { title: "Problem & Research" };
+export const metadata: Metadata = { title: "Research" };
 
 export default function ProblemPage() {
   return (

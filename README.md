@@ -70,7 +70,20 @@ The two NASA files are large (about 320 MB and 165 MB) and are not in this repos
 
 ## The home page map
 
-`components/DestinationMap.tsx` is the top of the home page: the title first, then one scroll down a map that fills the screen, with the Moon and habitat at the bottom and the other pages as stops around it. To add a page (for example Portfolio), add one entry to `STOPS` with a position on the 1480 × 832 map, a size, a color, a picture and an icon. The thin line design behind the stops is `public/assets/map-lines.svg`, drawn by `tools/map_lines.py`; if you move or add a stop, make the same change in that script and run `python3 tools/map_lines.py` so no line runs through a circle. The Moon picture (`public/assets/moon-top.webp`) is made from NASA's Lunar Reconnaissance Orbiter color map. Links on the map always use the light-speed jump.
+`components/DestinationMap.tsx` is the top of the home page: a map that fills the first screen, with the Moon and habitat at the bottom and the other pages as stops around it. To add a page (for example Portfolio), add one entry to `STOPS` with a position on the 1480 × 832 map, a size, a color, a picture and an icon. Links on the map always use the light-speed jump.
+
+What sits behind the stops:
+
+- **Lines**: `public/assets/map-lines.svg`, drawn by `tools/map_lines.py` as hairlines with no end dots. If you move or add a stop, make the same change in that script and run `python3 tools/map_lines.py` so no line runs through a circle. The page shows the drawing twice, a hair apart, through a rough "ink" filter.
+- **Sun medallion**: `components/SunCrest.tsx`, our own design. It turns once every four minutes.
+- **Planets**: `components/Planets.tsx` draws Earth, Jupiter, Saturn, Uranus and Neptune with three.js, lit from the sun medallion, turning once in about nine minutes. The surface maps in `public/assets/planets/` are from Solar System Scope (CC BY 4.0); the credit line on the map must stay. Sizes and positions are not to scale.
+- **Moon**: `public/assets/moon-full.webp`, made from NASA's Lunar Reconnaissance Orbiter color map. It turns once an hour.
+- **Chart texture**: a faint grid, guide rings and paper grain (`Backdrop` in `DestinationMap.tsx`).
+- On phones (under 760 px) the stops become a grid and the planets, medallion, lines and texture are hidden. Visitors who ask for reduced motion get everything still.
+
+**Top bar** (`components/SiteHeader.tsx`, tabs in `content/site.ts`): on the home page it has no background and sits over the map. "Destinations" is the home page. On screens 1100 px and wider, the tabs marked `side: true` (Coming soon, Team) move to a vertical strip at the left edge.
+
+**Shooting stars** (`components/Cosmos.tsx`): thin, fast and rare, at most two at once, one every 5 to 14 seconds.
 
 The small buttons on the Moon open the Habitat page straight on a floor or room: Greenhouse goes to the greenhouse, and Floor 1 and Floor 2 show their rooms in a ring (hover with a mouse, focus with the keyboard, or tap once on a touch screen). The links look like `/habitat?room=gym` or `/habitat?floor=2`; `lib/roomLink.ts` builds and reads them, and an address that names no real room is ignored. Any other page can link to a room the same way.
 
@@ -97,12 +110,12 @@ npm run build      # the same build Vercel runs
 
 ## Research documents
 
-The bottom of the Problem & Research page shows the team's actual notebook documents. Visitors open one and scroll through its pages, or download it.
+The bottom of the Research page shows the team's actual notebook documents. Clicking a card opens the real PDF in a new browser tab.
 
-- `content/research.ts` lists the groups, the steps in each group, the documents in each step and the reflection for that step. Reflections are the team's own words, copied exactly; do not edit them for style. Sanjit and Yasho wrote them together, so each carries both names. To show who wrote which sentences, split one into two entries in that step's `reflections` list, one per writer, keeping every word.
-- `public/research/<id>/` holds one picture per page plus a small card picture, and `public/research/files/` holds the downloads. `content/researchPages.json` records the page count and shape of each document.
-- `tools/research_build.py` makes all of those from the source folder: `python3 tools/research_build.py /path/to/Hunch`. It needs poppler (`pdftoppm`), LibreOffice and Pillow. To add a document, add it to `DOCS` in that script and to `content/research.ts`, then run the script. `lib/research.test.ts` fails if the two lists disagree or a file is missing.
-- Two documents are cleaned before publishing: the mentors page has emails and a phone number covered, and the logo page has a Drive link cropped off. Their downloads are the cleaned copies.
+- `content/research.ts` lists the groups, the steps in each group, the documents in each step and the reflections for that step. Reflections are each person's own words, copied exactly from the document they gave us; do not edit them for style. A step can carry one reflection from each person.
+- `public/research/files/<id>.pdf` is the PDF that opens, and `public/research/thumbs/<id>.webp` is the small picture on the card. **Both folders must be uploaded to GitHub**, or the cards will open to an error page. `content/researchPages.json` records each document's page count.
+- `tools/research_build.py` makes all of those from the source folder: `python3 tools/research_build.py /path/to/Hunch`. It needs poppler (`pdftoppm`, `pdfinfo`), LibreOffice and Pillow. Word and Excel files are converted to PDF. To add a document, add it to `DOCS` in that script and to `content/research.ts`, then run the script. `lib/research.test.ts` fails if the two lists disagree or a file is missing.
+- Two documents are cleaned before publishing: the mentors page has emails and a phone number covered, and the logo page has a Drive link cropped off. Their PDFs are made from the cleaned pages.
 - Documents written for version 1 of the model carry a short note saying so (`versionOne: true`).
 
 ## Coming soon page

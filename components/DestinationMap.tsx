@@ -6,12 +6,13 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { FloorId } from "@/content/rooms";
 import { floorHref, mapRooms, roomHref, shortRoomName } from "@/lib/roomLink";
-import { SITE } from "@/content/site";
 import { SPRING } from "./motion";
+import { Planets } from "./Planets";
+import { SunCrest } from "./SunCrest";
 
 /**
- * The top of the home page: the title first, then, one scroll down, a map that fills the screen. On the map the
- * Moon sits at the bottom with the habitat on it, and the other pages are stops around it. Positions and sizes are pixels on a 1480 × 832 map, turned into percentages and container
+ * The top of the home page: a map that fills the first screen. The Moon sits at the bottom with the habitat on it,
+ * the other pages are stops around it, and the sun medallion, five planets and a faint chart texture sit behind. Positions and sizes are pixels on a 1480 × 832 map, turned into percentages and container
  * units so the whole thing scales as one piece.
  *
  * The thin line design behind the stops is a picture (public/assets/map-lines.svg) drawn by tools/map_lines.py.
@@ -21,7 +22,6 @@ import { SPRING } from "./motion";
 
 const MAP = { width: 1480, height: 832 } as const;
 
-const LINES: readonly { text: string; accent?: boolean }[] = [{ text: "A home on the Moon" }, { text: "that looks after" }, { text: "its crew.", accent: true }];
 
 interface Stop {
   href: string;
@@ -39,7 +39,7 @@ interface Stop {
 const HABITAT = { x: 740, y: 500 } as const;
 
 const STOPS: readonly Stop[] = [
-  { href: "/problem", scene: "problem", name: "Problem & Research", about: "The problem, the requirements we design to, and what already exists.", x: 176, y: 205, size: 164, tint: "#8fb6ff", focus: "50% 18%", icon: (<><circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5 5" /></>) },
+  { href: "/problem", scene: "problem", name: "Research", about: "The problem, the requirements we design to, and what already exists.", x: 176, y: 205, size: 164, tint: "#8fb6ff", focus: "50% 18%", icon: (<><circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5 5" /></>) },
   { href: "/ai", scene: "ai", name: "AI & Sound", about: "An agent that learns its crew, a walkthrough of how it runs the house, and sound in every room.", x: 470, y: 299, size: 140, tint: "#62e3b3", focus: "70% 45%", icon: <path d="M3 12h2M7 7v10M11 4v16M15 8v8M19 10v4" /> },
   { href: "/electronics", scene: "electronics", name: "Electronics", about: "How the parts connect on the breadboard and where each one sits in the model.", x: 1010, y: 283, size: 140, tint: "#ff8fe0", focus: "40% 60%", icon: (<><rect x="6" y="6" width="12" height="12" rx="2" /><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3" /></>) },
   { href: "/timeline", scene: "timeline", name: "Timeline", about: "What is done, what is in progress and what comes next.", x: 1290, y: 176, size: 164, tint: "#ffb86b", focus: "56% 58%", icon: (<><path d="M4 18c4-8 6 2 9-5s4-6 7-7" /><circle cx="4" cy="18" r="1.6" /><circle cx="20" cy="6" r="1.6" /></>) },
@@ -135,35 +135,72 @@ function FloorStop({ floor, name, x, y, gapAt, icon }: (typeof FLOOR_STOPS)[numb
   );
 }
 
+/** Faint chart texture behind everything: a drafting grid, guide rings and rays, a tick scale, paper grain, and the sun's glow. */
+const GRID_X = Array.from({ length: 21 }, (_, i) => i * 74);
+const GRID_Y = Array.from({ length: 12 }, (_, i) => 12 + i * 74);
+const GUIDE_RINGS = [240, 360, 470, 620, 780] as const;
+const GUIDE_RAYS = Array.from({ length: 24 }, (_, i) => (i * 15 * Math.PI) / 180);
+const SCALE_TICKS = Array.from({ length: 68 }, (_, i) => 148 + i * 18.5);
+
+function Backdrop() {
+  return (
+    <>
+      <i className="dm-sunglow" aria-hidden="true" />
+      <svg className="dm-grid" viewBox="0 0 1480 832" aria-hidden="true">
+        {GRID_X.map((x) => (
+          <line key={`x${x}`} x1={x} y1={0} x2={x} y2={832} opacity={x % 370 === 0 ? 0.2 : 0.09} />
+        ))}
+        {GRID_Y.map((y) => (
+          <line key={`y${y}`} x1={0} y1={y} x2={1480} y2={y} opacity={(y - 12) % 370 === 0 ? 0.2 : 0.09} />
+        ))}
+        {GUIDE_RINGS.map((r) => (
+          <circle key={r} cx={HABITAT.x} cy={HABITAT.y} r={r} opacity={0.12} strokeDasharray={r % 240 === 0 ? undefined : "1 4"} />
+        ))}
+        {GUIDE_RAYS.map((angle) => (
+          <line key={angle} x1={HABITAT.x + Math.cos(angle) * 215} y1={HABITAT.y + Math.sin(angle) * 215} x2={HABITAT.x + Math.cos(angle) * 900} y2={HABITAT.y + Math.sin(angle) * 900} opacity={0.05} />
+        ))}
+        {SCALE_TICKS.map((x, index) => (
+          <line key={`t${index}`} x1={x} y1={800} x2={x} y2={index % 4 === 0 ? 790 : 795} opacity={0.3} />
+        ))}
+      </svg>
+      <svg className="dm-paper" aria-hidden="true">
+        <filter id="dm-paper-grain">
+          <feTurbulence type="fractalNoise" baseFrequency=".9 .35" numOctaves={3} seed={4} />
+          <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.3 -.35" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#dm-paper-grain)" />
+      </svg>
+      {/* gives the line drawing and the sun medallion a slightly rough, inked edge */}
+      <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
+        <filter id="dm-ink" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves={2} seed={9} result="wobble" />
+          <feDisplacementMap in="SourceGraphic" in2="wobble" scale={2.2} result="moved" />
+          <feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves={2} seed={3} result="grain" />
+          <feColorMatrix in="grain" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.6 -.55" result="mask" />
+          <feComposite in="moved" in2="mask" operator="in" />
+        </filter>
+      </svg>
+    </>
+  );
+}
+
 export function DestinationMap() {
   return (
     <section className="dm" aria-label="Aether: map of the site">
-      <div className="dm-title">
-        <span className="micro">{SITE.program}</span>
-        <h1 className="hero-title" aria-label="A home on the Moon that looks after its crew.">
-          {LINES.map((line, index) => (
-            <span key={line.text} className="hero-line" aria-hidden="true">
-              <motion.span className={line.accent ? "is-accent" : undefined} initial={{ y: "105%" }} animate={{ y: 0 }} transition={{ ...SPRING, delay: 0.1 + index * 0.09 }}>
-                {line.text}
-              </motion.span>
-            </span>
-          ))}
-        </h1>
-        <motion.p className="dm-copy" initial={{ opacity: 0, y: 12, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ ...SPRING, delay: 0.45 }}>
-          Aether is a two-floor lunar habitat with an AI agent that learns how each astronaut is doing and adjusts the light, air and sound to help.
-        </motion.p>
-        <motion.a className="dm-cue micro" href="#map" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }}>
-          Scroll to pick a destination
-        </motion.a>
-      </div>
-
       <nav id="map" className="dm-map" aria-label="Destinations">
+        <h1 className="sr-only">Aether: a home on the Moon that looks after its crew</h1>
+        <Backdrop />
+        <Planets />
         <div className="dm-ground">
-          <Image className="dm-moon" src="/assets/moon-top.webp" alt="" width={1700} height={850} unoptimized priority />
+          <Image className="dm-moon" src="/assets/moon-full.webp" alt="" width={1700} height={1700} unoptimized priority />
         </div>
-        {/* decorative line design; plain <img> because it is a small local SVG that needs no resizing */}
+        <SunCrest />
+        {/* decorative line design, drawn twice a hair apart so it reads as a line gone over by hand;
+            plain <img> because it is a small local SVG that needs no resizing */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="dm-lines" src="/assets/map-lines.svg" alt="" aria-hidden="true" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="dm-lines is-second" src="/assets/map-lines.svg" alt="" aria-hidden="true" />
 
         {STOPS.map((stop, index) => (
           <motion.div
@@ -211,7 +248,7 @@ export function DestinationMap() {
             <small>The Moon · lunar south pole</small>
           </Link>
         </motion.div>
-        <p className="dm-credit micro">Moon image: NASA LRO</p>
+        <p className="dm-credit micro">Moon image: NASA LRO · Planet maps: Solar System Scope (CC BY 4.0)</p>
       </nav>
     </section>
   );

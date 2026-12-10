@@ -4,17 +4,17 @@ Run from the project folder:  python3 tools/research_build.py /path/to/Hunch
 Needs: pdftoppm (poppler), LibreOffice (soffice) for the Word and Excel files, and Pillow.
 
 For every document listed in DOCS it writes
-  public/research/<id>/p-01.webp ...   one picture per page (1400 px wide)
-  public/research/<id>/thumb.webp      small first page, for the card
-  public/research/files/<id>.<ext>     the file a visitor can download
-and it writes content/researchPages.json with the page count and page shape of each document.
+  public/research/thumbs/<id>.webp     small first page, for the card
+  public/research/files/<id>.pdf       the PDF that opens when a visitor clicks the card
+and it writes content/researchPages.json with the page count and PDF name of each document.
+Word and Excel files are converted to PDF, so every document opens the same way in a browser.
 The ids here must match the ids in content/research.ts (lib/research.test.ts checks that).
 """
 import json, shutil, subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-PAGE_WIDTH, THUMB_WIDTH, QUALITY = 1400, 520, 74
+THUMB_WIDTH = 520
 
 # id -> file inside the source folder
 DOCS = {
@@ -69,10 +69,12 @@ def picture_box(image: Image.Image) -> tuple[int, int, int, int]:
 
 
 def build(source_root: Path, site: Path) -> None:
-    out, files = site / "public" / "research", site / "public" / "research" / "files"
+    out = site / "public" / "research"
     if out.exists():
         shutil.rmtree(out)
+    files, thumbs = out / "files", out / "thumbs"
     files.mkdir(parents=True)
+    thumbs.mkdir()
     manifest = {}
     for doc_id, relative in DOCS.items():
         source = source_root / relative
@@ -81,13 +83,14 @@ def build(source_root: Path, site: Path) -> None:
         with tempfile.TemporaryDirectory() as temp:
             work = Path(temp)
             pdf = to_pdf(source, work)
-            subprocess.run(["pdftoppm", "-r", "170", "-png", str(pdf), str(work / "p")], check=True, capture_output=True, timeout=300)
+            cleaned_needed = doc_id in COVER or doc_id in CROP_TO_PICTURE
+            # every page is only needed when pages are cleaned; otherwise the first page is enough for the card
+            pages_wanted = [] if cleaned_needed else ["-f", "1", "-l", "1"]
+            subprocess.run(["pdftoppm", "-r", "150", "-png", *pages_wanted, str(pdf), str(work / "p")], check=True, capture_output=True, timeout=300)
             pages = sorted(work.glob("p-*.png"))
             if not pages:
                 raise SystemExit(f"No pages came out of {source}")
-            target = out / doc_id
-            target.mkdir()
-            shapes, cleaned = [], []
+            cleaned = []
             for number, page in enumerate(pages, start=1):
                 image = Image.open(page).convert("RGB")
                 if doc_id in CROP_TO_PICTURE:
@@ -95,24 +98,23 @@ def build(source_root: Path, site: Path) -> None:
                 for page_number, left, top, right, bottom in COVER.get(doc_id, []):
                     if page_number == number:
                         ImageDraw.Draw(image).rectangle((left * image.width, top * image.height, right * image.width, bottom * image.height), fill=(246, 246, 246))
-                image = image.resize((PAGE_WIDTH, round(image.height * PAGE_WIDTH / image.width)), Image.LANCZOS)
-                image.save(target / f"p-{number:02d}.webp", "WEBP", quality=QUALITY, method=6)
-                shapes.append([image.width, image.height])
                 cleaned.append(image)
-            thumb = cleaned[0].resize((THUMB_WIDTH, round(cleaned[0].height * THUMB_WIDTH / cleaned[0].width)), Image.LANCZOS)
-            thumb.save(target / "thumb.webp", "WEBP", quality=70, method=6)
-            # the download: the original file, unless pages were changed above; then a PDF made from the cleaned pages
-            if doc_id in COVER or doc_id in CROP_TO_PICTURE:
-                download = f"{doc_id}.pdf"
-                cleaned[0].save(files / download, "PDF", save_all=True, append_images=cleaned[1:], resolution=120)
+            first = cleaned[0]
+            first.resize((THUMB_WIDTH, round(first.height * THUMB_WIDTH / first.width)), Image.LANCZOS).save(thumbs / f"{doc_id}.webp", "WEBP", quality=70, method=6)
+            target = files / f"{doc_id}.pdf"
+            if cleaned_needed:
+                # publish a PDF made from the cleaned pages, never the original
+                cleaned[0].save(target, "PDF", save_all=True, append_images=cleaned[1:], resolution=150)
+                page_count = len(cleaned)
             else:
-                download = f"{doc_id}{source.suffix.lower()}"
-                shutil.copyfile(source, files / download)
-            manifest[doc_id] = {"pages": shapes, "download": download}
-            print(f"{doc_id}: {len(shapes)} pages, download {download}")
+                shutil.copyfile(pdf, target)
+                info = subprocess.run(["pdfinfo", str(pdf)], check=True, capture_output=True, text=True, timeout=60).stdout
+                page_count = int(next(line.split()[1] for line in info.splitlines() if line.startswith("Pages:")))
+            manifest[doc_id] = {"pages": page_count, "cleaned": cleaned_needed}
+            print(f"{doc_id}: {page_count} pages")
     (site / "content" / "researchPages.json").write_text(json.dumps(manifest, indent=1) + "\n")
     total = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
-    print(f"{len(manifest)} documents, {sum(len(v['pages']) for v in manifest.values())} pages, {total / 1e6:.1f} MB")
+    print(f"{len(manifest)} documents, {sum(v['pages'] for v in manifest.values())} pages, {total / 1e6:.1f} MB, {sum(1 for f in out.rglob('*') if f.is_file())} files")
 
 
 if __name__ == "__main__":

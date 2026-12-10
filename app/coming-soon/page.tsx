@@ -51,7 +51,7 @@ export default function ComingSoonPage() {
               </li>
             ))}
           </ul>
-          <p className="note">We have not chosen or bought a device. The products and patents we studied are on the <Link href="/problem">Problem &amp; Research</Link> page.</p>
+          <p className="note">We have not chosen or bought a device. The products and patents we studied are on the <Link href="/problem">Research</Link> page.</p>
         </div>
       </section>
 

@@ -65,14 +65,34 @@ strong { font-weight: 600; color: #fff; }
 
 /* ------------------------------------------------------------ header and footer */
 .site-header { position: sticky; top: 0; z-index: 5; background: rgba(9, 5, 20, 0.76); backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2); border-bottom: 1px solid var(--line); }
-.header-row { display: flex; align-items: center; gap: 8px 30px; flex-wrap: wrap; padding-block: 12px; }
-.brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-family: var(--font-head); font-weight: 700; letter-spacing: 0.26em; font-size: 0.95rem; }
+.header-row { display: flex; align-items: center; justify-content: space-between; gap: 8px 30px; flex-wrap: wrap; width: auto; max-width: none; margin: 0 2.9vw; padding-block: 14px; }
+.brand { display: flex; align-items: center; gap: 14px; color: #fff; text-decoration: none; font-family: var(--font-head); font-weight: 700; letter-spacing: 0.3em; font-size: 1.2rem; }
 .brand:hover { color: #fff; }
-.nav { display: flex; flex-wrap: wrap; gap: 2px 22px; list-style: none; margin: 0; padding: 0; max-width: none; }
+.brand span { display: grid; gap: 6px; }
+.brand small { font: 500 0.7rem var(--font-head); letter-spacing: 0.22em; text-transform: uppercase; color: #cdbff0; }
+.nav { display: flex; flex-wrap: wrap; gap: 4px 26px; list-style: none; margin: 0; padding: 0; max-width: none; }
 .nav li { margin: 0; }
-.nav a { position: relative; display: inline-block; padding: 5px 0 7px; color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; letter-spacing: -0.005em; }
+.nav a { position: relative; display: inline-block; padding: 5px 0 9px; color: #d9cff0; text-decoration: none; font: 500 0.8rem var(--font-head); letter-spacing: 0.2em; text-transform: uppercase; }
 .nav a:hover, .nav a[aria-current="page"] { color: #fff; }
-.nav-indicator { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: var(--accent); }
+.nav-indicator { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: #fff; }
+/* Coming soon and Team: in the top row on small screens, in a vertical strip at the left edge on wide ones */
+.side-tabs { display: none; }
+@media (min-width: 1100px) {
+  .nav li.is-side { display: none; }
+  .side-tabs { position: fixed; left: 20px; top: 150px; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .side-tabs a { writing-mode: vertical-rl; font: 500 0.74rem var(--font-head); letter-spacing: 0.26em; text-transform: uppercase; text-decoration: none; color: #d9cff0; transition: color 0.2s; }
+  .side-tabs a:hover, .side-tabs a[aria-current="page"] { color: #fff; }
+  .side-tabs i { display: block; width: 1px; height: 34px; background: linear-gradient(180deg, transparent, rgba(233, 222, 250, 0.55), transparent); }
+  .site-header.is-home .side-tabs { position: absolute; }
+}
+/* on the home page (wide screens) the bar has no background: the logo and tabs sit straight on the sky, over the map */
+@media (min-width: 1100px) {
+  .site-header.is-home { position: absolute; left: 0; right: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; border: 0; }
+  .site-header.is-home .header-row { align-items: flex-start; padding-top: 30px; }
+  .site-header.is-home ~ .scroll-progress { display: none; }
+}
+@media (max-width: 760px) { .brand small { display: none; } .brand { font-size: 1rem; } .nav a { font-size: 0.72rem; letter-spacing: 0.14em; } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .scroll-progress { position: sticky; top: 0; z-index: 6; height: 2px; margin-top: -2px; transform-origin: 0 50%; background: var(--accent); }
 .site-footer { border-top: 1px solid var(--line); background: rgba(9, 5, 20, 0.8); padding-block: 28px 40px; }
 .footer-row { display: flex; flex-wrap: wrap; gap: 18px 36px; align-items: center; }
@@ -620,21 +640,27 @@ html[data-switch="reveal"] main { transform: none; filter: none; transition: tra
 
 /* ---- home: the title, then one scroll down a destination map that fills the screen.
    Everything on the map is placed on a 1480 x 832 map and sized in cqw (1cqw = 14.8 map pixels), so it scales as one piece. */
-.dm { position: relative; left: 50%; translate: -50% 0; width: 100vw; margin-bottom: 30px; }
+.dm { position: relative; width: 100vw; margin-left: calc(50% - 50vw); overflow-x: clip; margin-bottom: 30px; }
 /* the map is wider than the text column; let it out of main's side clipping (the body still clips the page) */
 main:has(.dm) { overflow-x: visible; }
 @supports not selector(:has(*)) { .dm { left: 0; translate: none; width: 100%; } }
-.dm-title { display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; width: min(100% - 36px, 1160px); margin: 0 auto; padding: 44px 0 34px; }
-.dm-title > * { max-width: 760px; }
-.dm-title .micro { display: block; margin-bottom: 18px; color: var(--aurora); }
-.dm-copy { margin: 26px 0 0; max-width: 40ch; font-size: 1.12rem; line-height: 1.4; color: #fff; }
-.dm-cue { align-self: flex-start; margin: 30px 0 0; color: var(--aurora); text-decoration: none; }
-.dm-cue::after { content: ""; display: inline-block; vertical-align: middle; width: 1px; height: 34px; margin-left: 14px; background: linear-gradient(180deg, var(--aurora), transparent); }
 /* nearly as wide as the window, but never taller than the screen under the menu bar, so the whole map is visible at once */
-.dm-map { position: relative; container-type: inline-size; aspect-ratio: 1480 / 832; width: min(94vw, (100vh - 130px) * 1.779); width: min(94vw, (100svh - 130px) * 1.779); margin: 0 auto; scroll-margin-top: 62px; }
-.dm-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.dm-map { position: relative; container-type: inline-size; aspect-ratio: 1480 / 832; width: min(100vw, 177.9vh); width: min(100vw, 177.9svh); margin: 0 auto; }
+main:has(.dm) { padding-top: 0; }
+.dm-sunglow { position: absolute; left: 50%; top: 2.3cqw; width: 52cqw; height: 36cqw; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 222, 170, 0.34), rgba(255, 180, 110, 0.12) 36%, transparent 66%); pointer-events: none; }
+.dm-grid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: #e9defa; stroke-width: 0.4; -webkit-mask: radial-gradient(70% 75% at 50% 50%, #000 35%, transparent 100%); mask: radial-gradient(70% 75% at 50% 50%, #000 35%, transparent 100%); }
+.dm-grid *, .dm-crest * { vector-effect: non-scaling-stroke; }
+.dm-paper { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.14; mix-blend-mode: overlay; -webkit-mask: linear-gradient(180deg, #000 80%, transparent); mask: linear-gradient(180deg, #000 80%, transparent); }
+.dm-planets { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: saturate(0.8) contrast(1.06) brightness(0.92); opacity: 0.94; }
+.dm-crest { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; opacity: 0.62; fill: none; stroke: #f3dfb4; stroke-width: 0.55; filter: url(#dm-ink); }
+.dm-crest g { transform-origin: 740px 34px; animation: dm-crest-turn 240s linear infinite; }
+@keyframes dm-crest-turn { to { transform: rotate(360deg); } }
+.dm-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: url(#dm-ink); }
+.dm-lines.is-second { opacity: 0.4; translate: 0.07cqw 0.05cqw; }
 .dm-ground { position: absolute; left: 0; right: 0; top: 40%; bottom: 0; overflow: hidden; pointer-events: none; -webkit-mask: linear-gradient(180deg, #000 70%, transparent 100%), linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(180deg, #000 70%, transparent 100%), linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-composite: intersect; }
-.dm-moon { position: absolute; left: 50%; top: 14.05cqw; width: 128.4cqw; max-width: none; height: auto; translate: -50% 0; will-change: translate; filter: drop-shadow(0 -6px 26px rgba(214, 226, 255, 0.7)) drop-shadow(0 -30px 90px rgba(170, 140, 255, 0.5)); }
+.dm-moon { position: absolute; left: 50%; top: 14.05cqw; width: 128.4cqw; max-width: none; height: auto; aspect-ratio: 1; animation: dm-moon-turn 3600s linear infinite; translate: -50% 0; will-change: translate; filter: drop-shadow(0 -6px 26px rgba(214, 226, 255, 0.7)) drop-shadow(0 -30px 90px rgba(170, 140, 255, 0.5)); }
+@keyframes dm-moon-turn { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .dm-crest g, .dm-moon { animation: none; } }
 .dm-node { position: absolute; z-index: 2; translate: -50% calc(var(--s) / -2); width: calc(var(--s) + 9cqw); }
 .dm-node a { display: grid; justify-items: center; text-decoration: none; color: #fff; }
 .dm-disc { position: relative; width: var(--s); aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 0 0 0.81cqw rgba(255, 255, 255, 0.05), 0 0 0 calc(0.81cqw + 1px) rgba(255, 255, 255, 0.16), 0 0 70px color-mix(in srgb, var(--t) 55%, transparent); transition: transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1), box-shadow 0.25s; }
@@ -669,12 +695,11 @@ main:has(.dm) { overflow-x: visible; }
 .dm-ring a { display: block; padding: 0.34cqw 0.74cqw; border-radius: 99px; border: 1px solid rgba(255, 255, 255, 0.55); background: rgba(17, 10, 32, 0.96); font-family: var(--font-head); font-weight: 500; font-size: clamp(0.5rem, 0.74cqw, 0.72rem); letter-spacing: 0.16em; text-transform: uppercase; text-decoration: none; white-space: nowrap; color: #fff; transition: border-color 0.2s, background 0.2s, color 0.2s; }
 .dm-ring a:hover, .dm-ring a:focus-visible { border-color: var(--aurora); background: var(--aurora); color: #07040f; }
 @media (prefers-reduced-motion: reduce) { .dm-ring li { transition: opacity 0.2s; translate: calc(-50% + var(--x)) calc(-50% + var(--y)); } }
-.dm-credit { position: absolute; left: 2.97cqw; bottom: 1.1cqw; margin: 0; opacity: 0.7; z-index: 2; }
+.dm-credit { position: absolute; left: 4.4cqw; bottom: 1.1cqw; max-width: none; white-space: nowrap; margin: 0; opacity: 0.7; z-index: 2; }
 @media (max-width: 760px) {
   /* on a phone the stops become a grid, with the habitat and the Moon under them */
   .dm-map { aspect-ratio: auto; width: auto; margin: 0 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 26px 10px; padding-bottom: 46cqw; }
-  .dm-title { padding: 26px 0 30px; }
-  .dm-lines, .dm-side { display: none; }
+  .dm-lines, .dm-side, .dm-planets, .dm-grid, .dm-paper, .dm-crest, .dm-sunglow { display: none; }
   .dm-node { position: static; translate: none; width: auto; --s: 26cqw !important; }
   .dm-node b { font-size: 0.68rem; letter-spacing: 0.2em; white-space: normal; text-align: center; margin-top: 12px; }
   .dm-about { display: none; }

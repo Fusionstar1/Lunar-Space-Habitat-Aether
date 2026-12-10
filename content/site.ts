@@ -3,6 +3,8 @@
 export interface NavItem {
   href: string;
   label: string;
+  /** shown in the vertical strip at the left edge on wide screens */
+  side?: boolean;
 }
 
 /**
@@ -10,14 +12,15 @@ export interface NavItem {
  * and add { href: "/portfolio", label: "Portfolio" } to this list.
  */
 export const NAV: readonly NavItem[] = [
-  { href: "/", label: "Home" },
-  { href: "/problem", label: "Problem & Research" },
+  { href: "/problem", label: "Research" },
   { href: "/habitat", label: "Habitat" },
   { href: "/ai", label: "AI & Sound" },
   { href: "/electronics", label: "Electronics" },
   { href: "/timeline", label: "Timeline" },
-  { href: "/coming-soon", label: "Coming soon" },
-  { href: "/team", label: "Team" },
+  { href: "/", label: "Destinations" },
+  // these two sit in a vertical strip at the left edge on wide screens
+  { href: "/coming-soon", label: "Coming soon", side: true },
+  { href: "/team", label: "Team", side: true },
 ];
 
 export const SITE = {
@@ -28,7 +31,7 @@ export const SITE = {
   school: "Frisco ISD Career and Technical Education Center",
   schoolCity: "Frisco, Texas",
   instructor: "Forrest Medcalf",
-  lastUpdated: "December 7, 2026",
+  lastUpdated: "December 9, 2026",
 } as const;
 
 export interface TeamMember {
