@@ -648,16 +648,17 @@ main:has(.dm) { overflow-x: visible; }
 .dm-map { position: relative; container-type: inline-size; aspect-ratio: 1480 / 832; width: min(100vw, 177.9vh); width: min(100vw, 177.9svh); margin: 0 auto; }
 main:has(.dm) { padding-top: 0; }
 .dm-sunglow { position: absolute; left: 50%; top: 2.3cqw; width: 52cqw; height: 36cqw; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 222, 170, 0.34), rgba(255, 180, 110, 0.12) 36%, transparent 66%); pointer-events: none; }
-.dm-grid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: #e9defa; stroke-width: 0.4; -webkit-mask: radial-gradient(70% 75% at 50% 50%, #000 35%, transparent 100%); mask: radial-gradient(70% 75% at 50% 50%, #000 35%, transparent 100%); }
+.dm-grid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: #e9defa; stroke-width: 0.4; -webkit-mask: radial-gradient(closest-side, #000 45%, transparent 100%); mask: radial-gradient(closest-side, #000 45%, transparent 100%); }
 .dm-grid *, .dm-crest * { vector-effect: non-scaling-stroke; }
-.dm-paper { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.14; mix-blend-mode: overlay; -webkit-mask: linear-gradient(180deg, #000 80%, transparent); mask: linear-gradient(180deg, #000 80%, transparent); }
-.dm-planets { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: saturate(0.8) contrast(1.06) brightness(0.92); opacity: 0.94; }
+/* the layers below run the full width of the window, not just the map, so there is never a visible edge beside the map */
+.dm-paper { position: absolute; top: 0; left: calc((100cqw - 100vw) / 2); width: 100vw; height: 100%; pointer-events: none; opacity: 0.14; mix-blend-mode: overlay; -webkit-mask: linear-gradient(180deg, #000 62%, transparent); mask: linear-gradient(180deg, #000 62%, transparent); }
+.dm-planets { position: absolute; top: 0; left: calc((100cqw - 100vw) / 2); width: 100vw; height: 100%; pointer-events: none; filter: saturate(0.8) contrast(1.06) brightness(0.92); opacity: 0.94; }
 .dm-crest { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; opacity: 0.62; fill: none; stroke: #f3dfb4; stroke-width: 0.55; filter: url(#dm-ink); }
 .dm-crest g { transform-origin: 740px 34px; animation: dm-crest-turn 240s linear infinite; }
 @keyframes dm-crest-turn { to { transform: rotate(360deg); } }
 .dm-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: url(#dm-ink); }
 .dm-lines.is-second { opacity: 0.4; translate: 0.07cqw 0.05cqw; }
-.dm-ground { position: absolute; left: 0; right: 0; top: 40%; bottom: 0; overflow: hidden; pointer-events: none; -webkit-mask: linear-gradient(180deg, #000 70%, transparent 100%), linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(180deg, #000 70%, transparent 100%), linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-composite: intersect; }
+.dm-ground { position: absolute; left: calc((100cqw - 100vw) / 2); width: 100vw; top: 40%; bottom: 0; overflow: hidden; pointer-events: none; -webkit-mask: linear-gradient(180deg, #000 70%, transparent 100%), linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(180deg, #000 70%, transparent 100%), linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-composite: intersect; }
 .dm-moon { position: absolute; left: 50%; top: 14.05cqw; width: 128.4cqw; max-width: none; height: auto; aspect-ratio: 1; animation: dm-moon-turn 3600s linear infinite; translate: -50% 0; will-change: translate; filter: drop-shadow(0 -6px 26px rgba(214, 226, 255, 0.7)) drop-shadow(0 -30px 90px rgba(170, 140, 255, 0.5)); }
 @keyframes dm-moon-turn { to { rotate: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .dm-crest g, .dm-moon { animation: none; } }
@@ -695,6 +696,15 @@ main:has(.dm) { padding-top: 0; }
 .dm-ring a { display: block; padding: 0.34cqw 0.74cqw; border-radius: 99px; border: 1px solid rgba(255, 255, 255, 0.55); background: rgba(17, 10, 32, 0.96); font-family: var(--font-head); font-weight: 500; font-size: clamp(0.5rem, 0.74cqw, 0.72rem); letter-spacing: 0.16em; text-transform: uppercase; text-decoration: none; white-space: nowrap; color: #fff; transition: border-color 0.2s, background 0.2s, color 0.2s; }
 .dm-ring a:hover, .dm-ring a:focus-visible { border-color: var(--aurora); background: var(--aurora); color: #07040f; }
 @media (prefers-reduced-motion: reduce) { .dm-ring li { transition: opacity 0.2s; translate: calc(-50% + var(--x)) calc(-50% + var(--y)); } }
+.dm-say { position: absolute; z-index: 2; margin: 0; max-width: none; pointer-events: none; text-shadow: 0 0 18px #0a0616, 0 0 6px #0a0616; }
+.dm-say.is-title { left: 11.8cqw; top: 28.8cqw; }
+.dm-say h1 .is-accent { background: none; color: #f3dfb4; -webkit-text-fill-color: #f3dfb4; }
+.dm-say-kicker { display: flex; align-items: center; gap: 0.7cqw; font: 500 clamp(0.5rem, 0.7cqw, 0.72rem) var(--font-mono); letter-spacing: 0.24em; text-transform: uppercase; color: #f3dfb4; }
+.dm-say-kicker::before { content: ""; width: 2cqw; height: 1px; background: #f3dfb4; opacity: 0.7; }
+.dm-say h1 { margin: 0.8cqw 0 0; max-width: none; font-family: var(--font-head); font-weight: 600; font-size: clamp(1rem, 2.05cqw, 2.4rem); line-height: 1.08; letter-spacing: -0.01em; color: #fff; }
+.dm-say.is-title p { margin: 1cqw 0 0; max-width: 16cqw; line-height: 1.7; font: 400 clamp(0.5rem, 0.7cqw, 0.72rem) var(--font-mono); letter-spacing: 0.16em; text-transform: uppercase; color: #cdbff0; }
+.dm-say.is-right { right: 2.6cqw; top: 35.2cqw; display: grid; gap: 0.5cqw; justify-items: end; padding-right: 1cqw; border-right: 1px solid rgba(243, 223, 180, 0.55); font: 500 clamp(0.6rem, 1cqw, 1.05rem) var(--font-head); letter-spacing: 0.22em; text-transform: uppercase; color: #e9defa; }
+.dm-say.is-right span:last-child { color: #fff; }
 .dm-credit { position: absolute; left: 4.4cqw; bottom: 1.1cqw; max-width: none; white-space: nowrap; margin: 0; opacity: 0.7; z-index: 2; }
 @media (max-width: 760px) {
   /* on a phone the stops become a grid, with the habitat and the Moon under them */
@@ -703,6 +713,11 @@ main:has(.dm) { padding-top: 0; }
   .dm-node { position: static; translate: none; width: auto; --s: 26cqw !important; }
   .dm-node b { font-size: 0.68rem; letter-spacing: 0.2em; white-space: normal; text-align: center; margin-top: 12px; }
   .dm-about { display: none; }
+  .dm-say.is-right, .dm-say.is-title p { display: none; }
+  .dm-say.is-title { position: static; order: -1; grid-column: 1 / -1; padding-top: 8px; }
+  .dm-say h1 { font-size: 1.7rem; }
+  .dm-say-kicker { font-size: 0.62rem; gap: 10px; }
+  .dm-say-kicker::before { width: 26px; }
   .dm-node.is-habitat { translate: none; width: auto; grid-column: 1 / -1; margin-top: 10px; }
   .dm-node.is-habitat .dm-disc { width: 40cqw; }
   .dm-node.is-habitat b { font-size: 1rem; }

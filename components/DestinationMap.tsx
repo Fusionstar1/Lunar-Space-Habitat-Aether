@@ -184,11 +184,13 @@ function Backdrop() {
   );
 }
 
+/** The title, set in the open sky between Earth and the AI & Sound stop. */
+const TITLE_LINES: readonly { text: string; accent?: boolean }[] = [{ text: "A home on the Moon" }, { text: "that looks after" }, { text: "its crew.", accent: true }];
+
 export function DestinationMap() {
   return (
     <section className="dm" aria-label="Aether: map of the site">
       <nav id="map" className="dm-map" aria-label="Destinations">
-        <h1 className="sr-only">Aether: a home on the Moon that looks after its crew</h1>
         <Backdrop />
         <Planets />
         <div className="dm-ground">
@@ -248,6 +250,24 @@ export function DestinationMap() {
             <small>The Moon · lunar south pole</small>
           </Link>
         </motion.div>
+        <div className="dm-say is-title">
+          <span className="dm-say-kicker">NASA HUNCH 2026–27</span>
+          <h1 aria-label="A home on the Moon that looks after its crew.">
+            {TITLE_LINES.map((line, index) => (
+              <span key={line.text} className="hero-line" aria-hidden="true">
+                <motion.span className={line.accent ? "is-accent" : undefined} initial={{ y: "105%" }} animate={{ y: 0 }} transition={{ ...SPRING, delay: 0.15 + index * 0.09 }}>
+                  {line.text}
+                </motion.span>
+              </span>
+            ))}
+          </h1>
+          <p>AI that supports the crew. It never diagnoses.</p>
+        </div>
+        <p className="dm-say is-right" aria-label="It notices. It adjusts. The crew decides.">
+          <span>It notices.</span>
+          <span>It adjusts.</span>
+          <span>The crew decides.</span>
+        </p>
         <p className="dm-credit micro">Moon image: NASA LRO · Planet maps: Solar System Scope (CC BY 4.0)</p>
       </nav>
     </section>

@@ -32,14 +32,16 @@ interface Planet {
   night: number;
   atmosphere?: readonly [number, number, number, number]; // r, g, b, strength
   ring?: readonly [number, number]; // inner and outer radius, in planet radii
+  /** keeps the planet at this edge of the window when the window is wider than the map */
+  edge?: "left" | "right";
 }
 
 const PLANETS: readonly Planet[] = [
-  { name: "earth", texture: "earth.jpg", clouds: "earth-clouds.jpg", x: -20, y: 615, radius: 165, lightZ: -0.6, tilt: -12, roll: 0, spin: -95, exposure: 0.88, night: 0.06, atmosphere: [0.35, 0.6, 1.0, 1.1] },
+  { name: "earth", texture: "earth.jpg", clouds: "earth-clouds.jpg", x: -20, y: 615, radius: 165, lightZ: -0.6, tilt: -12, roll: 0, spin: -95, exposure: 0.88, night: 0.06, atmosphere: [0.35, 0.6, 1.0, 1.1], edge: "left" },
   { name: "jupiter", texture: "jupiter.jpg", x: 1010, y: 96, radius: 38, lightZ: -0.9, tilt: -4, roll: -8, spin: 40, exposure: 0.85, night: 0.16 },
-  { name: "saturn", texture: "saturn.jpg", x: 1452, y: 742, radius: 56, lightZ: -0.7, tilt: -24, roll: -16, spin: 0, exposure: 0.85, night: 0.16, ring: [1.24, 2.27] },
+  { name: "saturn", texture: "saturn.jpg", x: 1452, y: 742, radius: 56, lightZ: -0.7, tilt: -24, roll: -16, spin: 0, exposure: 0.85, night: 0.16, ring: [1.24, 2.27], edge: "right" },
   { name: "uranus", texture: "uranus.jpg", x: 585, y: 160, radius: 26, lightZ: -0.8, tilt: -60, roll: 70, spin: 0, exposure: 0.9, night: 0.16, atmosphere: [0.6, 0.95, 1.0, 0.7] },
-  { name: "neptune", texture: "neptune.jpg", x: 1496, y: 300, radius: 70, lightZ: -0.2, tilt: 0, roll: 0, spin: 120, exposure: 1, night: 0.16, atmosphere: [0.35, 0.55, 1.0, 0.9] },
+  { name: "neptune", texture: "neptune.jpg", x: 1496, y: 300, radius: 70, lightZ: -0.2, tilt: 0, roll: 0, spin: 120, exposure: 1, night: 0.16, atmosphere: [0.35, 0.55, 1.0, 0.9], edge: "right" },
 ];
 
 const VERTEX = /* glsl */ `
@@ -113,6 +115,8 @@ export function Planets() {
       blank.needsUpdate = true;
       const sphere = new THREE.SphereGeometry(1, 96, 64);
       const globes: InstanceType<typeof THREE.Mesh>[] = [];
+      // planets pinned to a side of the window, with the ring's own record of where its planet is
+      const pinned: { planet: Planet; group: InstanceType<typeof THREE.Group>; center?: InstanceType<typeof THREE.Vector3> }[] = [];
 
       for (const planet of PLANETS) {
         // light points from the planet toward the sun medallion, pushed behind the planet by lightZ
@@ -142,6 +146,7 @@ export function Planets() {
         globes.push(globe);
         if (planet.ring) {
           const [inner, outer] = planet.ring;
+          const center = new THREE.Vector3(planet.x, -planet.y, 0);
           const geometry = new THREE.RingGeometry(inner, outer, 128, 1);
           // give every ring point its distance from the middle as u, so the picture maps from inner to outer edge
           const position = geometry.attributes.position!;
@@ -155,12 +160,15 @@ export function Planets() {
               transparent: true,
               depthWrite: false,
               side: THREE.DoubleSide,
-              uniforms: { map: { value: load("saturn-ring.png") }, light: { value: light }, center: { value: new THREE.Vector3(planet.x, -planet.y, 0) }, radius: { value: planet.radius }, span: { value: new THREE.Vector2(inner, outer) }, exposure: { value: planet.exposure } },
+              uniforms: { map: { value: load("saturn-ring.png") }, light: { value: light }, center: { value: center }, radius: { value: planet.radius }, span: { value: new THREE.Vector2(inner, outer) }, exposure: { value: planet.exposure } },
             }),
           );
           ring.rotation.x = Math.PI / 2; // lie in the planet's equator
           ring.scale.setScalar(planet.radius);
           group.add(ring);
+          if (planet.edge) pinned.push({ planet, group, center });
+        } else if (planet.edge) {
+          pinned.push({ planet, group });
         }
         scene.add(group);
       }
@@ -170,6 +178,17 @@ export function Planets() {
       }
       const resize = () => {
         renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+        // The canvas spans the whole window while the map keeps its shape, so on a window wider than the map
+        // the camera shows extra sky on both sides, and the planets at the edges move out with the window edge.
+        const mapWidth = canvas.parentElement?.clientWidth || canvas.clientWidth;
+        const extra = Math.max(0, ((canvas.clientWidth / mapWidth - 1) * MAP.width) / 2);
+        camera.left = -extra;
+        camera.right = MAP.width + extra;
+        camera.updateProjectionMatrix();
+        for (const { planet, group, center } of pinned) {
+          group.position.x = planet.x + (planet.edge === "left" ? -extra : extra);
+          center?.setX(group.position.x);
+        }
         draw();
       };
       const observer = new ResizeObserver(resize);
