@@ -75,7 +75,7 @@ The two NASA files are large (about 320 MB and 165 MB) and are not in this repos
 What sits behind the stops:
 
 - **Lines**: `public/assets/map-lines.svg`, drawn by `tools/map_lines.py` as hairlines with no end dots. If you move or add a stop, make the same change in that script and run `python3 tools/map_lines.py` so no line runs through a circle. The page shows the drawing twice, a hair apart, through a rough "ink" filter.
-- **Sun medallion**: `components/SunCrest.tsx`, our own design. It turns once every four minutes.
+- **Sun emblem**: `public/assets/sun-crest.svg`, our own drawing of the traditional solar plexus (Manipura) symbol, made by `tools/sun_crest.js` (run `node tools/sun_crest.js` after changing it). It turns once every four minutes.
 - **Planets**: `components/Planets.tsx` draws Earth, Jupiter, Saturn, Uranus and Neptune with three.js, lit from the sun medallion, turning once in about nine minutes. The surface maps in `public/assets/planets/` are from Solar System Scope (CC BY 4.0); the credit line on the map must stay. Sizes and positions are not to scale.
 - **Moon**: `public/assets/moon-full.webp`, made from NASA's Lunar Reconnaissance Orbiter color map. It turns once an hour.
 - **Chart texture**: a faint grid, guide rings and paper grain (`Backdrop` in `DestinationMap.tsx`).
@@ -83,7 +83,7 @@ What sits behind the stops:
 
 **Top bar** (`components/SiteHeader.tsx`, tabs in `content/site.ts`): on the home page it has no background and sits over the map. "Destinations" is the home page. On screens 1100 px and wider, the tabs marked `side: true` (Coming soon, Team) move to a vertical strip at the left edge.
 
-**Shooting stars** (`components/Cosmos.tsx`): thin, fast and rare, at most two at once, one every 5 to 14 seconds.
+**Shooting stars** (`components/Cosmos.tsx`): thin, fast and rare, at most two at once, one every 3.5 to 10.5 seconds, hair-thin and faint.
 
 The small buttons on the Moon open the Habitat page straight on a floor or room: Greenhouse goes to the greenhouse, and Floor 1 and Floor 2 show their rooms in a ring (hover with a mouse, focus with the keyboard, or tap once on a touch screen). The links look like `/habitat?room=gym` or `/habitat?floor=2`; `lib/roomLink.ts` builds and reads them, and an address that names no real room is ignored. Any other page can link to a room the same way.
 

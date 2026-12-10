@@ -181,7 +181,7 @@ export function Cosmos() {
       nextMeteor -= dt;
       if (nextMeteor <= 0 && meteors.length < METEOR_LIMIT) {
         const leftward = Math.random() < 0.7;
-        const fireball = Math.random() < 0.04; // now and then a slower, brighter one with a long tail
+        const fireball = Math.random() < 0.03; // now and then a slower, brighter one with a long tail
         const pace = fireball ? 700 + Math.random() * 200 : 1100 + Math.random() * 800;
         const slope = 0.25 + Math.random() * 0.5;
         meteors.push({
@@ -191,11 +191,11 @@ export function Cosmos() {
           vy: pace * slope,
           life: 1,
           fade: fireball ? 1.1 : 1.8 + Math.random() * 1.4,
-          width: fireball ? 1.5 : 0.55 + Math.random() * 0.45,
+          width: fireball ? 1.1 : 0.35 + Math.random() * 0.3,
           color: Math.random() < 0.25 ? "170,255,214" : Math.random() < 0.5 ? "214,190,255" : "255,244,214",
         });
         // mostly a steady trickle, sometimes two or three close together like a shower
-        nextMeteor = 5 + Math.random() * 9; // rare: one every several seconds
+        nextMeteor = 3.5 + Math.random() * 7; // still uncommon: one every few seconds
       }
       for (let i = meteors.length - 1; i >= 0; i--) {
         const meteor = meteors[i];
@@ -204,7 +204,7 @@ export function Cosmos() {
         meteor.y += meteor.vy * dt;
         meteor.life -= dt * meteor.fade;
         const glow = Math.max(0, Math.sin(Math.max(0, meteor.life) * Math.PI));
-        const tail = meteor.width > 1.4 ? 0.22 : 0.13;
+        const tail = meteor.width > 1 ? 0.17 : 0.09;
         const tailX = meteor.x - meteor.vx * tail;
         const tailY = meteor.y - meteor.vy * tail;
         const trail = context.createLinearGradient(meteor.x, meteor.y, tailX, tailY);

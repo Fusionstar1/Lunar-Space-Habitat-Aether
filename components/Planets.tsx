@@ -12,7 +12,7 @@ import { useEffect, useRef } from "react";
  */
 
 const MAP = { width: 1480, height: 832 } as const;
-const SUN = { x: 740, y: 34 } as const;
+const SUN = { x: 740, y: 106 } as const;
 const TURN_SECONDS = 540;
 const FRAME_MS = 100;
 

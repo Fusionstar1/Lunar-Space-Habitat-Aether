@@ -31,7 +31,7 @@ export const SITE = {
   school: "Frisco ISD Career and Technical Education Center",
   schoolCity: "Frisco, Texas",
   instructor: "Forrest Medcalf",
-  lastUpdated: "December 9, 2026",
+  lastUpdated: "December 10, 2026",
 } as const;
 
 export interface TeamMember {

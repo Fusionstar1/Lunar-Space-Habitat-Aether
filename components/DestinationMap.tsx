@@ -8,7 +8,6 @@ import type { FloorId } from "@/content/rooms";
 import { floorHref, mapRooms, roomHref, shortRoomName } from "@/lib/roomLink";
 import { SPRING } from "./motion";
 import { Planets } from "./Planets";
-import { SunCrest } from "./SunCrest";
 
 /**
  * The top of the home page: a map that fills the first screen. The Moon sits at the bottom with the habitat on it,
@@ -192,11 +191,13 @@ export function DestinationMap() {
     <section className="dm" aria-label="Aether: map of the site">
       <nav id="map" className="dm-map" aria-label="Destinations">
         <Backdrop />
+        {/* the sun emblem: a small local SVG (made by tools/sun_crest.js), turned slowly by the stylesheet */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="dm-crest" src="/assets/sun-crest.svg" alt="" aria-hidden="true" />
         <Planets />
         <div className="dm-ground">
           <Image className="dm-moon" src="/assets/moon-full.webp" alt="" width={1700} height={1700} unoptimized priority />
         </div>
-        <SunCrest />
         {/* decorative line design, drawn twice a hair apart so it reads as a line gone over by hand;
             plain <img> because it is a small local SVG that needs no resizing */}
         {/* eslint-disable-next-line @next/next/no-img-element */}

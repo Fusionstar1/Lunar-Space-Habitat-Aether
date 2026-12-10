@@ -647,21 +647,21 @@ main:has(.dm) { overflow-x: visible; }
 /* nearly as wide as the window, but never taller than the screen under the menu bar, so the whole map is visible at once */
 .dm-map { position: relative; container-type: inline-size; aspect-ratio: 1480 / 832; width: min(100vw, 177.9vh); width: min(100vw, 177.9svh); margin: 0 auto; }
 main:has(.dm) { padding-top: 0; }
-.dm-sunglow { position: absolute; left: 50%; top: 2.3cqw; width: 52cqw; height: 36cqw; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 222, 170, 0.34), rgba(255, 180, 110, 0.12) 36%, transparent 66%); pointer-events: none; }
+.dm-sunglow { position: absolute; left: 50%; top: 7.2cqw; width: 46cqw; height: 32cqw; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 222, 170, 0.1), rgba(255, 186, 110, 0.04) 45%, transparent 75%); pointer-events: none; }
 .dm-grid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: #e9defa; stroke-width: 0.4; -webkit-mask: radial-gradient(closest-side, #000 45%, transparent 100%); mask: radial-gradient(closest-side, #000 45%, transparent 100%); }
-.dm-grid *, .dm-crest * { vector-effect: non-scaling-stroke; }
+.dm-grid * { vector-effect: non-scaling-stroke; }
 /* the layers below run the full width of the window, not just the map, so there is never a visible edge beside the map */
 .dm-paper { position: absolute; top: 0; left: calc((100cqw - 100vw) / 2); width: 100vw; height: 100%; pointer-events: none; opacity: 0.14; mix-blend-mode: overlay; -webkit-mask: linear-gradient(180deg, #000 62%, transparent); mask: linear-gradient(180deg, #000 62%, transparent); }
 .dm-planets { position: absolute; top: 0; left: calc((100cqw - 100vw) / 2); width: 100vw; height: 100%; pointer-events: none; filter: saturate(0.8) contrast(1.06) brightness(0.92); opacity: 0.94; }
-.dm-crest { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; opacity: 0.62; fill: none; stroke: #f3dfb4; stroke-width: 0.55; filter: url(#dm-ink); }
-.dm-crest g { transform-origin: 740px 34px; animation: dm-crest-turn 240s linear infinite; }
-@keyframes dm-crest-turn { to { transform: rotate(360deg); } }
+/* the sun emblem is a 440-unit square picture centered on map point (740, 106); it turns about its own center */
+.dm-crest { position: absolute; left: 35.135cqw; top: -7.703cqw; width: 29.73cqw; height: 29.73cqw; max-width: none; pointer-events: none; opacity: 0.66; animation: dm-crest-turn 240s linear infinite; }
+@keyframes dm-crest-turn { to { rotate: 360deg; } }
 .dm-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: url(#dm-ink); }
 .dm-lines.is-second { opacity: 0.4; translate: 0.07cqw 0.05cqw; }
 .dm-ground { position: absolute; left: calc((100cqw - 100vw) / 2); width: 100vw; top: 40%; bottom: 0; overflow: hidden; pointer-events: none; -webkit-mask: linear-gradient(180deg, #000 70%, transparent 100%), linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(180deg, #000 70%, transparent 100%), linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-composite: intersect; }
 .dm-moon { position: absolute; left: 50%; top: 14.05cqw; width: 128.4cqw; max-width: none; height: auto; aspect-ratio: 1; animation: dm-moon-turn 3600s linear infinite; translate: -50% 0; will-change: translate; filter: drop-shadow(0 -6px 26px rgba(214, 226, 255, 0.7)) drop-shadow(0 -30px 90px rgba(170, 140, 255, 0.5)); }
 @keyframes dm-moon-turn { to { rotate: 360deg; } }
-@media (prefers-reduced-motion: reduce) { .dm-crest g, .dm-moon { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .dm-crest, .dm-moon { animation: none; } }
 .dm-node { position: absolute; z-index: 2; translate: -50% calc(var(--s) / -2); width: calc(var(--s) + 9cqw); }
 .dm-node a { display: grid; justify-items: center; text-decoration: none; color: #fff; }
 .dm-disc { position: relative; width: var(--s); aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 0 0 0.81cqw rgba(255, 255, 255, 0.05), 0 0 0 calc(0.81cqw + 1px) rgba(255, 255, 255, 0.16), 0 0 70px color-mix(in srgb, var(--t) 55%, transparent); transition: transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1), box-shadow 0.25s; }
