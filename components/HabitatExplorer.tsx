@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { FLOORS, ROOMS, roomAt, type FloorId, type Room } from "@/content/rooms";
 import { parseRoomLink } from "@/lib/roomLink";
 import { createRoomMarker, createStage, FLOOR_TOP_MM, PLAN_DEPTH_M, PLAN_WIDTH_M, placeLabels, WALL_MM, type Stage } from "@/lib/stage";
+import { ModelHint } from "./ModelHint";
 import { GlowButton, PressButton, SPRING, Stagger, StaggerItem } from "./motion";
 import { RoomChatDrawer } from "./RoomChat";
 import { StatusLabel } from "./StatusLabel";
@@ -178,6 +179,7 @@ export function HabitatExplorer() {
       <div className="explorer-stage">
         <canvas ref={canvasRef} aria-label="3D CAD model of the habitat. Drag to turn it in any direction. Click a floor, then a room." />
         {loadState === "loading" ? <p className="viewer-msg">Loading the CAD model…</p> : null}
+        <ModelHint areaRef={sectionRef} ready={loadState === "ready"} detail={room ? "Pick another room, or drag to turn it" : floor ? "Pick a room to read about it" : "Pick a floor to look inside"} />
         {loadState === "failed" ? <p className="viewer-msg">The 3D view could not start in this browser. The room list beside it and the floor plans below show the same model.</p> : null}
         <div className="stage-labels">
           {ROOMS.map((item) => (

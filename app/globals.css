@@ -186,6 +186,18 @@ td:first-child { color: #fff; font-weight: 600; }
 .plans img { display: block; width: 100%; border-radius: var(--radius); border: 1px solid var(--line); }
 figcaption { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.04em; color: var(--muted); margin-top: 10px; }
 @media (max-width: 760px) { .plans { grid-template-columns: 1fr; } }
+/* "Click the model" hint over the habitat model (components/ModelHint.tsx); clicks pass straight through it */
+.model-hint { position: absolute; left: 50%; top: 58%; translate: -50% 0; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 12px; border: 1px solid rgba(233, 222, 250, 0.28); border-radius: 999px; background: rgba(12, 7, 24, 0.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #fff; pointer-events: none; white-space: nowrap; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35); }
+.model-hint-tap { position: relative; display: grid; place-items: center; width: 34px; height: 34px; color: #62e3b3; }
+.model-hint-tap svg { position: relative; animation: model-hint-press 1.6s ease-in-out infinite; }
+.model-hint-tap i { position: absolute; inset: 4px; border: 1px solid #62e3b3; border-radius: 50%; opacity: 0; animation: model-hint-ring 1.6s ease-out infinite; }
+.model-hint-tap i + i { animation-delay: 0.5s; }
+.model-hint-text { display: grid; gap: 2px; }
+.model-hint-text strong { font: 600 0.9rem var(--font-head); letter-spacing: 0.04em; }
+.model-hint-text span { font-size: 0.74rem; color: var(--muted); }
+@keyframes model-hint-press { 0%, 100% { translate: 0 0; } 40% { translate: 0 3px; scale: 0.94; } 60% { translate: 0 0; scale: 1; } }
+@keyframes model-hint-ring { 0% { opacity: 0.8; scale: 0.6; } 100% { opacity: 0; scale: 1.6; } }
+@media (prefers-reduced-motion: reduce) { .model-hint-tap svg, .model-hint-tap i { animation: none; } }
 .viewer-msg { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; margin: 0; max-width: none; color: var(--muted); }
 
 /* ------------------------------------------------------------ interactive model */
