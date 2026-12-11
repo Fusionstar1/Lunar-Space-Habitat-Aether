@@ -660,8 +660,10 @@ main:has(.dm) { padding-top: 0; }
 .dm-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: url(#dm-ink); }
 .dm-lines.is-second { opacity: 0.4; translate: 0.07cqw 0.05cqw; }
 .dm-ground { position: absolute; left: calc((100cqw - 100vw) / 2); width: 100vw; top: 40%; bottom: 0; overflow: hidden; pointer-events: none; -webkit-mask: linear-gradient(180deg, #000 70%, transparent 100%), linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(180deg, #000 70%, transparent 100%), linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-composite: intersect; }
-.dm-moon { position: absolute; left: 50%; top: 14.05cqw; width: 128.4cqw; max-width: none; height: auto; aspect-ratio: 1; animation: dm-moon-turn 3600s linear infinite; translate: -50% 0; will-change: translate; filter: drop-shadow(0 -6px 26px rgba(214, 226, 255, 0.7)) drop-shadow(0 -30px 90px rgba(170, 140, 255, 0.5)); }
-@keyframes dm-moon-turn { to { rotate: 360deg; } }
+.dm-moon { position: absolute; left: 50%; top: 14.05cqw; width: 128.4cqw; max-width: none; height: auto; aspect-ratio: 1; animation: dm-moon-turn 300s ease-in-out infinite alternate; translate: -50% 0; will-change: translate; filter: drop-shadow(0 -6px 26px rgba(214, 226, 255, 0.7)) drop-shadow(0 -30px 90px rgba(170, 140, 255, 0.5)); }
+/* the Moon picture has a shadowed side, so it never turns all the way round: it swings 30 degrees toward its
+   bright side over five minutes (the old speed, 6 degrees a minute), then swings back */
+@keyframes dm-moon-turn { from { rotate: 0deg; } to { rotate: 30deg; } }
 @media (prefers-reduced-motion: reduce) { .dm-crest, .dm-moon { animation: none; } }
 .dm-node { position: absolute; z-index: 2; translate: -50% calc(var(--s) / -2); width: calc(var(--s) + 9cqw); }
 .dm-node a { display: grid; justify-items: center; text-decoration: none; color: #fff; }
