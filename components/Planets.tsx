@@ -41,7 +41,7 @@ const PLANETS: readonly Planet[] = [
   { name: "jupiter", texture: "jupiter.jpg", x: 1010, y: 96, radius: 38, lightZ: -0.9, tilt: -4, roll: -8, spin: 40, exposure: 0.85, night: 0.16 },
   { name: "saturn", texture: "saturn.jpg", x: 1452, y: 742, radius: 56, lightZ: -0.7, tilt: -24, roll: -16, spin: 0, exposure: 0.85, night: 0.16, ring: [1.24, 2.27], edge: "right" },
   { name: "uranus", texture: "uranus.jpg", x: 585, y: 160, radius: 26, lightZ: -0.8, tilt: -60, roll: 70, spin: 0, exposure: 0.9, night: 0.16, atmosphere: [0.6, 0.95, 1.0, 0.7] },
-  { name: "neptune", texture: "neptune.jpg", x: 1496, y: 300, radius: 70, lightZ: -0.2, tilt: 0, roll: 0, spin: 120, exposure: 1, night: 0.16, atmosphere: [0.35, 0.55, 1.0, 0.9], edge: "right" },
+  { name: "neptune", texture: "neptune.jpg", x: 1380, y: 330, radius: 56, lightZ: -0.2, tilt: 0, roll: 0, spin: 120, exposure: 1, night: 0.16, atmosphere: [0.35, 0.55, 1.0, 0.9] }, // kept clear of the right edge, where the Coming soon / Team tabs sit
 ];
 
 const VERTEX = /* glsl */ `

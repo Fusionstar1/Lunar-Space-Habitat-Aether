@@ -3,7 +3,7 @@
 export interface NavItem {
   href: string;
   label: string;
-  /** shown in the vertical strip at the left edge on wide screens */
+  /** shown in the vertical strip at the right edge on wide screens */
   side?: boolean;
 }
 
@@ -18,7 +18,7 @@ export const NAV: readonly NavItem[] = [
   { href: "/electronics", label: "Electronics" },
   { href: "/timeline", label: "Timeline" },
   { href: "/", label: "Destinations" },
-  // these two sit in a vertical strip at the left edge on wide screens
+  // these two sit in a vertical strip at the right edge on wide screens
   { href: "/coming-soon", label: "Coming soon", side: true },
   { href: "/team", label: "Team", side: true },
 ];

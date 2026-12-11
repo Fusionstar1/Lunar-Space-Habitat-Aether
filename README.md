@@ -81,7 +81,7 @@ What sits behind the stops:
 - **Chart texture**: a faint grid, guide rings and paper grain (`Backdrop` in `DestinationMap.tsx`).
 - On phones (under 760 px) the stops become a grid and the planets, medallion, lines and texture are hidden. Visitors who ask for reduced motion get everything still.
 
-**Top bar** (`components/SiteHeader.tsx`, tabs in `content/site.ts`): on the home page it has no background and sits over the map. "Destinations" is the home page. On screens 1100 px and wider, the tabs marked `side: true` (Coming soon, Team) move to a vertical strip at the left edge.
+**Top bar** (`components/SiteHeader.tsx`, tabs in `content/site.ts`): on the home page it has no background and sits over the map. "Destinations" is the home page. On screens 1100 px and wider, the tabs marked `side: true` (Coming soon, Team) move to a vertical strip at the right edge, under the tabs.
 
 **Shooting stars** (`components/Cosmos.tsx`): thin, fast and rare, at most two at once, one every 3.5 to 10.5 seconds, hair-thin and faint.
 

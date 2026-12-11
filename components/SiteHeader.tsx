@@ -36,7 +36,7 @@ export function SiteHeader() {
           </ul>
         </nav>
       </div>
-      {/* On wide screens Coming soon and Team move to a vertical strip at the left edge (the same links are hidden above). */}
+      {/* On wide screens Coming soon and Team move to a vertical strip at the right edge, under the tabs (the same links are hidden above). */}
       <nav className="side-tabs" aria-label="More pages">
         <i />
         {NAV.filter((item) => item.side).map((item) => (
