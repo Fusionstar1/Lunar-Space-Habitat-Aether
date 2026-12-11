@@ -191,9 +191,12 @@ export function DestinationMap() {
     <section className="dm" aria-label="Aether: map of the site">
       <nav id="map" className="dm-map" aria-label="Destinations">
         <Backdrop />
-        {/* the sun emblem: a small local SVG (made by tools/sun_crest.js), turned slowly by the stylesheet */}
+        {/* the sun emblem, two small local SVGs made by tools/sun_crest.js: the stylesheet turns the first slowly;
+            the second (the triangle in the middle) stays still */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="dm-crest" src="/assets/sun-crest.svg" alt="" aria-hidden="true" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="dm-crest is-still" src="/assets/sun-crest-center.svg" alt="" aria-hidden="true" />
         <Planets />
         <div className="dm-ground">
           <Image className="dm-moon" src="/assets/moon-full.webp" alt="" width={1700} height={1700} unoptimized priority />

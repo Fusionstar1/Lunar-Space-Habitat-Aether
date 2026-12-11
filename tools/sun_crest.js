@@ -1,11 +1,12 @@
 /**
- * Draws the sun emblem for the home map and writes it to public/assets/sun-crest.svg.
+ * Draws the sun emblem for the home map and writes it to public/assets.
  * Run:  node tools/sun_crest.js
  *
  * The emblem is our own drawing of the traditional solar plexus (Manipura) symbol: an eight-petal lotus
  * around a circle with a downward triangle, a bud on a stem in the middle, and a burst of fine rays.
  * It is drawn twice, a hair apart, through a filter that roughens the lines like ink on textured paper.
- * The page shows the file as a picture and turns it slowly (see .dm-crest in app/globals.css).
+ * It writes two pictures: sun-crest.svg (petals, circle and rays), which the page turns slowly, and
+ * sun-crest-center.svg (the triangle and the bud inside it), which the page keeps still. See .dm-crest in app/globals.css.
  */
 const fs = require("node:fs");
 const path = require("node:path");
@@ -46,14 +47,19 @@ for (let i = 0; i < 90; i++) { const r = 114 + rnd() * 90, a = rnd() * Math.PI *
 for (const r of [60, 64, 68]) s += `<circle cx="${CX}" cy="${CY}" r="${r * K}" stroke-dasharray="${r === 64 ? '1 2' : '6 2 1 2'}" opacity=".3" stroke-width=".4"/>`;
 // downward triangle, an arc above it, and a bud on a stem inside
 const tri = (r) => `M${P(r, Math.PI / 2)}L${P(r, -Math.PI / 6)}L${P(r, Math.PI * 7 / 6)}Z`;
-s += `<path d="${tri(51)}" fill="#f3dfb4" fill-opacity=".1" stroke-width="1.3"/><path d="M${P(48, -Math.PI / 6 - .12)}Q${XY(0, -40)} ${P(48, Math.PI * 7 / 6 + .12)}" opacity=".6"/>`;
-s += `<path d="M${XY(0, -17)}C${XY(7, -8)} ${XY(8, 2)} ${XY(0, 9)}C${XY(-8, 2)} ${XY(-7, -8)} ${XY(0, -17)}Z" fill="#fff0c8" fill-opacity=".25"/><path d="M${XY(0, 9)}L${XY(0, 46)}M${XY(0, 14)}C${XY(-10, 8)} ${XY(-15, -2)} ${XY(-13, -10)}M${XY(0, 14)}C${XY(10, 8)} ${XY(15, -2)} ${XY(13, -10)}M${XY(-22, -22)}L${XY(0, 9)}L${XY(22, -22)}" opacity=".55"/>` + dot(0, 0, 0, 0);
-s += `<circle cx="${CX}" cy="${f(CY - 4 * K)}" r="${2 * K}" fill="#fffaf0" stroke="none"/>`;
+// The triangle and what is inside it go into their own picture, which stays still while the rest turns.
+let c = `<path d="${tri(51)}" fill="#241a33" fill-opacity=".45" stroke="none"/><path d="${tri(51)}" fill="#f3dfb4" fill-opacity=".1" stroke-width="1.3"/><path d="${tri(43)}" opacity=".4" stroke-width=".5"/>`;
+s += `<path d="M${P(48, -Math.PI / 6 - .12)}Q${XY(0, -40)} ${P(48, Math.PI * 7 / 6 + .12)}" opacity=".6"/>`;
+c += `<path d="M${XY(0, -17)}C${XY(7, -8)} ${XY(8, 2)} ${XY(0, 9)}C${XY(-8, 2)} ${XY(-7, -8)} ${XY(0, -17)}Z" fill="#fff0c8" fill-opacity=".25"/><path d="M${XY(0, 9)}L${XY(0, 46)}M${XY(0, 14)}C${XY(-10, 8)} ${XY(-15, -2)} ${XY(-13, -10)}M${XY(0, 14)}C${XY(10, 8)} ${XY(15, -2)} ${XY(13, -10)}M${XY(-22, -22)}L${XY(0, 9)}L${XY(22, -22)}" opacity=".55"/>` + dot(0, 0, 0, 0);
+c += `<circle cx="${CX}" cy="${f(CY - 4 * K)}" r="${2 * K}" fill="#fffaf0" stroke="none"/>`;
 
 // stroke widths above were tuned in screen pixels; convert them to drawing units
-s = s.replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${(Number(w) * 0.675).toFixed(2)}"`);
+const toUnits = (markup) => markup.replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${(Number(w) * 0.675).toFixed(2)}"`);
+s = toUnits(s);
+c = toUnits(c);
 const defsEnd = s.indexOf("</defs>") + "</defs>".length;
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}" fill="none" stroke="#e6cf9f" stroke-width="0.6">${s.slice(0, defsEnd)}<g id="art" filter="url(#sunTex)">${s.slice(defsEnd)}</g><use href="#art" transform="translate(0.75 0.55)" opacity="0.38"/></svg>\n`;
-const out = path.join(__dirname, "..", "public", "assets", "sun-crest.svg");
-fs.writeFileSync(out, svg);
-console.log(`wrote ${out} (${svg.length} bytes)`);
+const open = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}" fill="none" stroke="#e6cf9f" stroke-width="0.6">${s.slice(0, defsEnd)}`;
+const twice = `<use href="#art" transform="translate(0.75 0.55)" opacity="0.38"/></svg>\n`;
+const write = (name, art) => { const out = path.join(__dirname, "..", "public", "assets", name); const svg = `${open}<g id="art" filter="url(#sunTex)">${art}</g>${twice}`; fs.writeFileSync(out, svg); console.log(`wrote ${out} (${svg.length} bytes)`); };
+write("sun-crest.svg", s.slice(defsEnd)); // everything that turns
+write("sun-crest-center.svg", c); // the triangle, which stays still

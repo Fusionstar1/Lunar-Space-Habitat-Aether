@@ -75,7 +75,7 @@ The two NASA files are large (about 320 MB and 165 MB) and are not in this repos
 What sits behind the stops:
 
 - **Lines**: `public/assets/map-lines.svg`, drawn by `tools/map_lines.py` as hairlines with no end dots. If you move or add a stop, make the same change in that script and run `python3 tools/map_lines.py` so no line runs through a circle. The page shows the drawing twice, a hair apart, through a rough "ink" filter.
-- **Sun emblem**: `public/assets/sun-crest.svg`, our own drawing of the traditional solar plexus (Manipura) symbol, made by `tools/sun_crest.js` (run `node tools/sun_crest.js` after changing it). It turns once every four minutes.
+- **Sun emblem**: `public/assets/sun-crest.svg`, our own drawing of the traditional solar plexus (Manipura) symbol, made by `tools/sun_crest.js` (run `node tools/sun_crest.js` after changing it). The petals, circle and rays turn once every four minutes; the triangle in the middle (`sun-crest-center.svg`) stays still.
 - **Planets**: `components/Planets.tsx` draws Earth, Jupiter, Saturn, Uranus and Neptune with three.js, lit from the sun medallion, turning once in about nine minutes. The surface maps in `public/assets/planets/` are from Solar System Scope (CC BY 4.0); the credit line on the map must stay. Sizes and positions are not to scale.
 - **Moon**: `public/assets/moon-full.webp`, made from NASA's Lunar Reconnaissance Orbiter color map. It turns once an hour.
 - **Chart texture**: a faint grid, guide rings and paper grain (`Backdrop` in `DestinationMap.tsx`).

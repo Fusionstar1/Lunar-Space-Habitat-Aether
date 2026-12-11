@@ -655,6 +655,7 @@ main:has(.dm) { padding-top: 0; }
 .dm-planets { position: absolute; top: 0; left: calc((100cqw - 100vw) / 2); width: 100vw; height: 100%; pointer-events: none; filter: saturate(0.8) contrast(1.06) brightness(0.92); opacity: 0.94; }
 /* the sun emblem is a 440-unit square picture centered on map point (740, 106); it turns about its own center */
 .dm-crest { position: absolute; left: 35.135cqw; top: -7.703cqw; width: 29.73cqw; height: 29.73cqw; max-width: none; pointer-events: none; opacity: 0.66; animation: dm-crest-turn 240s linear infinite; }
+.dm-crest.is-still { animation: none; }
 @keyframes dm-crest-turn { to { rotate: 360deg; } }
 .dm-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: url(#dm-ink); }
 .dm-lines.is-second { opacity: 0.4; translate: 0.07cqw 0.05cqw; }
