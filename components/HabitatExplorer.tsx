@@ -2,13 +2,14 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { CONSOLE_ROOM, ELECTRONICS_NOTE, electronicsFor } from "@/content/roomElectronics";
 import { FLOORS, ROOMS, roomAt, type FloorId, type Room } from "@/content/rooms";
 import { parseRoomLink } from "@/lib/roomLink";
 import { createRoomMarker, createStage, FLOOR_TOP_MM, PLAN_DEPTH_M, PLAN_WIDTH_M, placeLabels, WALL_MM, type Stage } from "@/lib/stage";
 import { ModelHint } from "./ModelHint";
 import { GlowButton, PressButton, SPRING, Stagger, StaggerItem } from "./motion";
 import { RoomChatDrawer } from "./RoomChat";
-import { StatusLabel } from "./StatusLabel";
+import { ElectronicsList } from "./RoomElectronics";
 
 /**
  * The interactive CAD model on the Habitat page.
@@ -26,6 +27,8 @@ const VIEW_BUTTONS: readonly { mode: ViewMode; label: string }[] = [
   { mode: 2, label: "Floor 2" },
 ];
 const FETCH_TIMEOUT_MS = 20_000;
+const MM_PER_M = 50; // 1:20 model
+const CONSOLE_PARTS = electronicsFor(CONSOLE_ROOM);
 
 function applyView(stage: Stage, mode: ViewMode, room: Room | null) {
   const { view } = stage;
@@ -43,16 +46,19 @@ export function HabitatExplorer() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<Stage | null>(null);
   const labelRefs = useRef(new Map<string, HTMLButtonElement>());
+  const partRefs = useRef(new Map<string, HTMLButtonElement>());
   const selection = useRef<{ mode: ViewMode; roomId: string | null; hoverId: string | null }>({ mode: "whole", roomId: null, hoverId: null });
   const [mode, setMode] = useState<ViewMode>("whole");
   const [roomId, setRoomId] = useState<string | null>(null);
   const [loadState, setLoadState] = useState<LoadState>("loading");
   const [chatOpen, setChatOpen] = useState(false);
+  const [partId, setPartId] = useState<string | null>(null);
 
   const floor: FloorId | null = mode === 1 || mode === 2 ? mode : null;
   const room = ROOMS.find((item) => item.id === roomId) ?? null;
   const floorInfo = FLOORS.find((item) => item.id === floor) ?? null;
   const floorRooms = floor ? ROOMS.filter((item) => item.floor === floor) : [];
+  const roomParts = room ? electronicsFor(room.id) : [];
 
   const chooseMode = (next: ViewMode) => {
     setMode(next);
@@ -76,7 +82,10 @@ export function HabitatExplorer() {
   }, [loadState, roomId]);
 
   // A chat belongs to one room; close it when the room changes.
-  useEffect(() => setChatOpen(false), [roomId]);
+  useEffect(() => {
+    setChatOpen(false);
+    setPartId(null);
+  }, [roomId]);
 
   // Push the selection to the stage.
   useEffect(() => {
@@ -139,9 +148,21 @@ export function HabitatExplorer() {
           ordered.flatMap((item) => {
             const element = labelRefs.current.get(item.id);
             if (!element) return [];
-            return [{ element, point: item.floor === currentMode ? stage.project(item.label.x, item.label.y, FLOOR_TOP_MM[item.floor] + WALL_MM + 14) : null }];
+            return [{ element, point: item.floor === currentMode && !selected ? stage.project(item.label.x, item.label.y, FLOOR_TOP_MM[item.floor] + WALL_MM + 14) : null }];
           }),
         );
+        // Numbered electronics markers sit at each part's own place in the selected room.
+        const parts = selected ? electronicsFor(selected.id) : [];
+        for (const [id, element] of partRefs.current) {
+          const part = parts.find((item) => item.id === id);
+          const point = part?.pos && selected ? stage.project(part.pos[0], part.pos[1], FLOOR_TOP_MM[selected.floor] + part.pos[2] * MM_PER_M) : null;
+          if (!point || !point.visible) {
+            element.style.visibility = "hidden";
+            continue;
+          }
+          element.style.visibility = "visible";
+          element.style.transform = `translate(-50%, -50%) translate(${point.left.toFixed(1)}px, ${point.top.toFixed(1)}px)`;
+        }
       };
       cleanup = () => {
         stageRef.current = null;
@@ -197,6 +218,24 @@ export function HabitatExplorer() {
               {item.name}
             </button>
           ))}
+          {roomParts.map((item, index) =>
+            item.pos ? (
+              <button
+                key={item.id}
+                type="button"
+                title={item.part.name}
+                aria-label={`${item.part.name}: ${item.where}`}
+                className={`part-marker part-dot-${item.part.status === "On hand" ? "have" : item.part.status === "Planned" ? "plan" : "idea"}${item.id === partId ? " is-on" : ""}`}
+                ref={(element) => {
+                  if (element) partRefs.current.set(item.id, element);
+                  else partRefs.current.delete(item.id);
+                }}
+                onClick={() => setPartId(item.id === partId ? null : item.id)}
+              >
+                {index + 1}
+              </button>
+            ) : null,
+          )}
         </div>
         <div className="stage-bar">
           <div className="segmented" role="group" aria-label="View">
@@ -283,18 +322,11 @@ export function HabitatExplorer() {
                       ) : null}
                     </StaggerItem>
                   ) : null}
-                  {room.parts ? (
-                    <StaggerItem>
-                      <span className="run-label">Electronics in the model</span>
-                      <ul className="run-chips">
-                        {room.parts.map((part) => (
-                          <li key={part.name}>
-                            {part.name} <StatusLabel status={part.status} />
-                          </li>
-                        ))}
-                      </ul>
-                    </StaggerItem>
-                  ) : null}
+                  <StaggerItem>
+                    <span className="run-label">Electronics in this room · where each part goes and what it checks</span>
+                    <ElectronicsList items={roomParts} activeId={partId} onPick={setPartId} />
+                    <p className="run-note">The numbers match the markers on the model. {ELECTRONICS_NOTE}</p>
+                  </StaggerItem>
                   {room.note ? (
                     <StaggerItem>
                       <p className="run-note">{room.note}</p>
@@ -326,7 +358,7 @@ export function HabitatExplorer() {
             ) : (
               <>
                 <h3>Explore the model</h3>
-                <p>This is our version 2 CAD with the gym, the bigger galley and the open lab. Drag to turn it in any direction. Pinch, or use + and −, to zoom.</p>
+                <p>This is our CAD model in its current shape: paneled lower floor, glazed greenhouse and stepped roof. Drag to turn it in any direction. Pinch, or use + and −, to zoom.</p>
                 <p className="run-label">Pick a floor</p>
                 <Stagger immediate as="ul" className="room-list">
                   {FLOORS.map((item) => (
@@ -339,7 +371,9 @@ export function HabitatExplorer() {
                     </StaggerItem>
                   ))}
                 </Stagger>
-                <p className="panel-meta">Then pick a room, on the model or in the list, to read about it and ask questions.</p>
+                <p className="panel-meta">Then pick a room, on the model or in the list, to read about it, see where its electronics go and ask questions.</p>
+                <p className="run-label">Control tray, in front of the model</p>
+                <ElectronicsList items={CONSOLE_PARTS} activeId={partId} onPick={setPartId} />
               </>
             )}
           </motion.div>
