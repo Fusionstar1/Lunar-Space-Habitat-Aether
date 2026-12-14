@@ -1,0 +1,1176 @@
+{
+ "note": "Planned placement. Nothing here has been wired or tested; sensor limits are typical datasheet values to be checked against the actual parts.",
+ "parts": {
+  "esp32": {
+   "name": "ESP32-WROOM controller",
+   "status": "On hand",
+   "kind": "controller"
+  },
+  "power": {
+   "name": "MB102 power module and 9 V adapter",
+   "status": "On hand",
+   "kind": "power"
+  },
+  "laptop": {
+   "name": "Laptop (dashboard and agent)",
+   "status": "On hand",
+   "kind": "controller"
+  },
+  "mosfet": {
+   "name": "IRF520 MOSFET module (spare)",
+   "status": "On hand",
+   "kind": "driver"
+  },
+  "dht11": {
+   "name": "DHT11 temperature and humidity sensor",
+   "status": "On hand",
+   "kind": "sensor"
+  },
+  "mist": {
+   "name": "Mist maker with driver board",
+   "status": "On hand",
+   "kind": "actuator"
+  },
+  "pump": {
+   "name": "Air pump",
+   "status": "On hand",
+   "kind": "actuator"
+  },
+  "ledloop": {
+   "name": "WS2812B LED loop",
+   "status": "On hand",
+   "kind": "actuator"
+  },
+  "ledzone": {
+   "name": "LED zone (WS2812B pixels)",
+   "status": "Planned",
+   "kind": "actuator"
+  },
+  "grow": {
+   "name": "Grow-light pixels",
+   "status": "Planned",
+   "kind": "actuator"
+  },
+  "speaker": {
+   "name": "Speaker",
+   "status": "Planned",
+   "kind": "actuator"
+  },
+  "fan": {
+   "name": "Circulation fan and filter",
+   "status": "Planned",
+   "kind": "actuator"
+  },
+  "duct": {
+   "name": "Air duct and fan between the floors",
+   "status": "Planned",
+   "kind": "actuator"
+  },
+  "co2": {
+   "name": "CO₂ sensor",
+   "status": "Planned",
+   "kind": "sensor"
+  },
+  "pulse": {
+   "name": "Pulse sensor",
+   "status": "Planned",
+   "kind": "sensor"
+  },
+  "band": {
+   "name": "Wearable band",
+   "status": "Concept",
+   "kind": "sensor"
+  },
+  "camera": {
+   "name": "Check-in camera",
+   "status": "Concept",
+   "kind": "sensor"
+  },
+  "stake": {
+   "name": "Trial-bed sensor stakes",
+   "status": "Concept",
+   "kind": "sensor"
+  }
+ },
+ "rooms": {
+  "airlock": "Airlock",
+  "wash": "Wash",
+  "stair": "Stair and lockers",
+  "hall": "Gallery hall",
+  "utility": "Utility",
+  "lab": "Lab and workshop",
+  "gym": "Gym",
+  "galley": "Galley and dining",
+  "q1": "Crew quarters 1",
+  "q2": "Crew quarters 2",
+  "q3": "Crew quarters 3",
+  "q4": "Crew quarters 4",
+  "bath": "Bathroom",
+  "landing": "Stair landing",
+  "lounge": "Quiet lounge",
+  "greenhouse": "Greenhouse",
+  "console": "Control tray"
+ },
+ "placements": [
+  {
+   "id": "airlock-mist-1",
+   "part": "mist",
+   "room": "airlock",
+   "floor": 1,
+   "pos": [
+    1.19,
+    1.7,
+    0.06
+   ],
+   "where": "Under the slatted floor insert in front of the three suit docks",
+   "does": "An ultrasonic disc on a small driver board turns water into a visible cool mist. On the model it stands for the airlock's dust-control step: the mist shows dust being knocked out of the air before the inner hatch opens.",
+   "checks": "It is an actuator, so it measures nothing. What is tested is the purge sequence: mist on, pump on, both off again within the time limit. The ESP32 enforces a maximum burst length no matter what it is asked to do.",
+   "agent": "The agent can call a purge when someone comes in from the surface. It can only ask for a burst; the length limit lives in the ESP32, outside the agent.",
+   "model": "On hand. Signal pin to ESP32 GPIO 16, power from the 5 V rail. The disc needs a small water cup under the airlock floor; that pocket is not in the print pieces yet."
+  },
+  {
+   "id": "airlock-pump-1",
+   "part": "pump",
+   "room": "airlock",
+   "floor": 1,
+   "pos": [
+    1.15,
+    2.6,
+    0.25
+   ],
+   "where": "Inside the low dust-control bench on the hall side of the airlock",
+   "does": "A small air pump that pushes air through the airlock during a purge, so the mist and the air it carries move toward the filter instead of into the hall.",
+   "checks": "Nothing is measured here. The test is whether air visibly moves the mist during the purge, and that the pump never runs at the same time as another large load on the power module.",
+   "agent": "Runs with the mist maker as one purge step. Only one large load runs at a time.",
+   "model": "On hand. Its control pin is not decided, and it will need a switch part (the spare IRF520 module or a relay) because an ESP32 pin cannot power a motor directly."
+  },
+  {
+   "id": "airlock-ledzone-1",
+   "part": "ledzone",
+   "room": "airlock",
+   "floor": 1,
+   "pos": [
+    1.2,
+    1.2,
+    2.6
+   ],
+   "where": "Ceiling strip above the suit docks",
+   "does": "A short run of addressable RGB pixels in the ceiling line. Each pixel mixes red, green and blue, so the room can go from cool white to warm amber and dim smoothly.",
+   "checks": "It measures nothing; it is an output. What gets checked is the result: after a light change, did this crew member leave it, turn it down or switch it off?",
+   "agent": "During a purge the light can show the state of the airlock: one color while the air is being cleaned, another when it is clear to open the inner hatch. A manual change by the crew always wins, and the agent learns from it.",
+   "model": "Planned: a cut length of the same WS2812B strip under the wall top of this room, on its own data pin. Not wired yet; pin not chosen."
+  },
+  {
+   "id": "airlock-speaker-1",
+   "part": "speaker",
+   "room": "airlock",
+   "floor": 1,
+   "pos": [
+    0.6,
+    2.3,
+    2.5
+   ],
+   "where": "High on the wall beside the outer hatch",
+   "does": "Plays the room's soundscape: a steady tuned hum laid over fan and machine noise so it reads as one calm sound, and sleep sounds at night.",
+   "checks": "It measures nothing. The check is behavioral: volume and scene changes the crew makes by hand are logged, so the agent can tell which sounds this person keeps and which they switch off.",
+   "agent": "A short tone can mark the start and end of a purge. Pump noise here is masked like the other machine noise.",
+   "model": "Planned: no speaker or amplifier has been chosen and no pin is assigned. The tone set is the team's research topic and has not been tested."
+  },
+  {
+   "id": "wash-ledzone-1",
+   "part": "ledzone",
+   "room": "wash",
+   "floor": 1,
+   "pos": [
+    3.2,
+    1.4,
+    2.6
+   ],
+   "where": "Ceiling above the vanity",
+   "does": "A short run of addressable RGB pixels in the ceiling line. Each pixel mixes red, green and blue, so the room can go from cool white to warm amber and dim smoothly.",
+   "checks": "It measures nothing; it is an output. What gets checked is the result: after a light change, did this crew member leave it, turn it down or switch it off?",
+   "agent": "Bright and neutral by day, low and warm at night so a late visit does not wake the body up. A manual change by the crew always wins, and the agent learns from it.",
+   "model": "Planned: a cut length of the same WS2812B strip under the wall top of this room, on its own data pin. Not wired yet; pin not chosen."
+  },
+  {
+   "id": "wash-speaker-1",
+   "part": "speaker",
+   "room": "wash",
+   "floor": 1,
+   "pos": [
+    2.6,
+    2.3,
+    2.5
+   ],
+   "where": "Ceiling by the door",
+   "does": "Plays the room's soundscape: a steady tuned hum laid over fan and machine noise so it reads as one calm sound, and sleep sounds at night.",
+   "checks": "It measures nothing. The check is behavioral: volume and scene changes the crew makes by hand are logged, so the agent can tell which sounds this person keeps and which they switch off.",
+   "agent": "Low masking sound only. No cameras and no body sensors are planned for this room.",
+   "model": "Planned: no speaker or amplifier has been chosen and no pin is assigned. The tone set is the team's research topic and has not been tested."
+  },
+  {
+   "id": "stair-ledzone-1",
+   "part": "ledzone",
+   "room": "stair",
+   "floor": 1,
+   "pos": [
+    5.9,
+    1.45,
+    2.53
+   ],
+   "where": "Strip along the stair wall above the lockers",
+   "does": "A short run of addressable RGB pixels in the ceiling line. Each pixel mixes red, green and blue, so the room can go from cool white to warm amber and dim smoothly.",
+   "checks": "It measures nothing; it is an output. What gets checked is the result: after a light change, did this crew member leave it, turn it down or switch it off?",
+   "agent": "Follows the day rhythm of the hall and lights the treads before someone climbs at night. A manual change by the crew always wins, and the agent learns from it.",
+   "model": "Planned: a cut length of the same WS2812B strip under the wall top of this room, on its own data pin. Not wired yet; pin not chosen."
+  },
+  {
+   "id": "stair-speaker-1",
+   "part": "speaker",
+   "room": "stair",
+   "floor": 1,
+   "pos": [
+    6.9,
+    2.2,
+    2.5
+   ],
+   "where": "Ceiling at the foot of the flight",
+   "does": "Plays the room's soundscape: a steady tuned hum laid over fan and machine noise so it reads as one calm sound, and sleep sounds at night.",
+   "checks": "It measures nothing. The check is behavioral: volume and scene changes the crew makes by hand are logged, so the agent can tell which sounds this person keeps and which they switch off.",
+   "agent": "Carries the hall's soundscape up the stair so the change between floors is gradual.",
+   "model": "Planned: no speaker or amplifier has been chosen and no pin is assigned. The tone set is the team's research topic and has not been tested."
+  },
+  {
+   "id": "hall-ledzone-1",
+   "part": "ledzone",
+   "room": "hall",
+   "floor": 1,
+   "pos": [
+    5.98,
+    3.68,
+    2.54
+   ],
+   "where": "Ceiling strips down the middle of the gallery",
+   "does": "A short run of addressable RGB pixels in the ceiling line. Each pixel mixes red, green and blue, so the room can go from cool white to warm amber and dim smoothly.",
+   "checks": "It measures nothing; it is an output. What gets checked is the result: after a light change, did this crew member leave it, turn it down or switch it off?",
+   "agent": "The hall sets the day rhythm for the whole work floor: cool and bright in the morning, warmer toward evening. A manual change by the crew always wins, and the agent learns from it.",
+   "model": "Planned: a cut length of the same WS2812B strip under the wall top of this room, on its own data pin. Not wired yet; pin not chosen."
+  },
+  {
+   "id": "hall-speaker-1",
+   "part": "speaker",
+   "room": "hall",
+   "floor": 1,
+   "pos": [
+    3.0,
+    3.7,
+    2.5
+   ],
+   "where": "Ceiling near the gym door",
+   "does": "Plays the room's soundscape: a steady tuned hum laid over fan and machine noise so it reads as one calm sound, and sleep sounds at night.",
+   "checks": "It measures nothing. The check is behavioral: volume and scene changes the crew makes by hand are logged, so the agent can tell which sounds this person keeps and which they switch off.",
+   "agent": "A steady background that hides the fans in the utility room next door.",
+   "model": "Planned: no speaker or amplifier has been chosen and no pin is assigned. The tone set is the team's research topic and has not been tested."
+  },
+  {
+   "id": "utility-dht11-1",
+   "part": "dht11",
+   "room": "utility",
+   "floor": 1,
+   "pos": [
+    8.54,
+    0.92,
+    1.45
+   ],
+   "where": "On the front of the middle life-support rack, in the path of the returning air",
+   "does": "Reads air temperature and relative humidity. Inside it are a humidity-sensitive element and a small thermistor; it sends both numbers over one data wire.",
+   "checks": "Whether the habitat's air is drifting warm or damp compared with what this crew normally keeps. Typical limits for this part are about 0 to 50 °C within ±2 °C and 20 to 90 % humidity within ±5 %, at most one reading a second (from the usual datasheet; check the one that came with the part). It is a coarse sensor: good for trends, not for fine control.",
+   "agent": "This is the only environmental sensor the team owns today. The agent watches the trend, steps the fan and filter when the air drifts, and tells the crew what it changed and why.",
+   "model": "On hand. Its data pin is not decided. It needs 3.3 V, ground and one data line with a pull-up resistor (many DHT11 boards have one built in)."
+  },
+  {
+   "id": "utility-co2-1",
+   "part": "co2",
+   "room": "utility",
+   "floor": 1,
+   "pos": [
+    9.17,
+    0.92,
+    1.45
+   ],
+   "where": "On the right-hand rack, beside the return duct",
+   "does": "Would read carbon dioxide in the air in parts per million. Four people in a sealed habitat raise CO₂ quickly, and high CO₂ causes headaches and poor concentration, so it is the main sign of stale air.",
+   "checks": "Whether the air needs more cleaning. The version 1 paper design used 800 ppm held for 30 seconds as the point to step things up and 700 ppm as the point to relax again; those numbers were never tested.",
+   "agent": "Would let the agent tell 'the air is stale' apart from 'the room is warm', which the DHT11 alone cannot do.",
+   "model": "Planned. No sensor has been chosen or bought. A true CO₂ sensor (NDIR or photoacoustic type) is needed; cheap gas sensors that only estimate CO₂ would not stand up to a judge's question."
+  },
+  {
+   "id": "utility-fan-1",
+   "part": "fan",
+   "room": "utility",
+   "floor": 1,
+   "pos": [
+    8.0,
+    1.9,
+    1.7
+   ],
+   "where": "On top of the buffer tank, where the return duct meets the racks",
+   "does": "Pulls stale air from the rooms through a filter and sends clean air back out. On the model a small 5 V fan stands in for the whole air loop.",
+   "checks": "Nothing is measured by the fan itself. Its effect is checked with the DHT11 (and later the CO₂ sensor): after the fan steps up, do the readings come back toward normal?",
+   "agent": "The agent sets the fan level from the air readings and from who is in which room. It reports every change.",
+   "model": "Planned. No fan is on hand. The spare IRF520 module on the control tray is kept to switch it."
+  },
+  {
+   "id": "utility-ledzone-1",
+   "part": "ledzone",
+   "room": "utility",
+   "floor": 1,
+   "pos": [
+    8.6,
+    1.8,
+    2.6
+   ],
+   "where": "Ceiling over the service aisle",
+   "does": "A short run of addressable RGB pixels in the ceiling line. Each pixel mixes red, green and blue, so the room can go from cool white to warm amber and dim smoothly.",
+   "checks": "It measures nothing; it is an output. What gets checked is the result: after a light change, did this crew member leave it, turn it down or switch it off?",
+   "agent": "Plain work light. It can flag the rack that needs attention. A manual change by the crew always wins, and the agent learns from it.",
+   "model": "Planned: a cut length of the same WS2812B strip under the wall top of this room, on its own data pin. Not wired yet; pin not chosen."
+  },
+  {
+   "id": "utility-speaker-1",
+   "part": "speaker",
+   "room": "utility",
+   "floor": 1,
+   "pos": [
+    9.3,
+    2.6,
+    2.5
+   ],
+   "where": "Above the door",
+   "does": "Plays the room's soundscape: a steady tuned hum laid over fan and machine noise so it reads as one calm sound, and sleep sounds at night.",
+   "checks": "It measures nothing. The check is behavioral: volume and scene changes the crew makes by hand are logged, so the agent can tell which sounds this person keeps and which they switch off.",
+   "agent": "This room is the main noise source, so the masking tone is tuned to its fans first.",
+   "model": "Planned: no speaker or amplifier has been chosen and no pin is assigned. The tone set is the team's research topic and has not been tested."
+  },
+  {
+   "id": "lab-ledzone-1",
+   "part": "ledzone",
+   "room": "lab",
+   "floor": 1,
+   "pos": [
+    9.9,
+    6.5,
+    2.6
+   ],
+   "where": "Ceiling over the wet bench and the first-aid cot",
+   "does": "A short run of addressable RGB pixels in the ceiling line. Each pixel mixes red, green and blue, so the room can go from cool white to warm amber and dim smoothly.",
+   "checks": "It measures nothing; it is an output. What gets checked is the result: after a light change, did this crew member leave it, turn it down or switch it off?",
+   "agent": "Cooler, brighter light for focus during lab work; softer over the cot when it is in use. A manual change by the crew always wins, and the agent learns from it.",
+   "model": "Planned: a cut length of the same WS2812B strip under the wall top of this room, on its own data pin. Not wired yet; pin not chosen."
+  },
+  {
+   "id": "lab-ledzone-2",
+   "part": "ledzone",
+   "room": "lab",
+   "floor": 1,
+   "pos": [
+    10.7,
+    1.6,
+    2.6
+   ],
+   "where": "Ceiling over the workshop bench",
+   "does": "A short run of addressable RGB pixels in the ceiling line. Each pixel mixes red, green and blue, so the room can go from cool white to warm amber and dim smoothly.",
+   "checks": "It measures nothing; it is an output. What gets checked is the result: after a light change, did this crew member leave it, turn it down or switch it off?",
+   "agent": "Strong, even task light at the vise bench and the printer. A manual change by the crew always wins, and the agent learns from it.",
+   "model": "Planned: a cut length of the same WS2812B strip under the wall top of this room, on its own data pin. Not wired yet; pin not chosen."
+  },
+  {
+   "id": "lab-speaker-1",
+   "part": "speaker",
+   "room": "lab",
+   "floor": 1,
+   "pos": [
+    9.9,
+    5.2,
+    2.5
+   ],
+   "where": "Ceiling at the lab entrance",
+   "does": "Plays the room's soundscape: a steady tuned hum laid over fan and machine noise so it reads as one calm sound, and sleep sounds at night.",
+   "checks": "It measures nothing. The check is behavioral: volume and scene changes the crew makes by hand are logged, so the agent can tell which sounds this person keeps and which they switch off.",
+   "agent": "Quiet focus sound, and a spoken reminder to take a break after a long stretch.",
+   "model": "Planned: no speaker or amplifier has been chosen and no pin is assigned. The tone set is the team's research topic and has not been tested."
+  },
+  {
+   "id": "lab-pulse-1",
+   "part": "pulse",
+   "room": "lab",
+   "floor": 1,
+   "pos": [
+    8.45,
+    8.3,
+    0.8
+   ],
+   "where": "On the left study desk, beside the keyboard: the check-in station",
+   "does": "A fingertip pulse sensor shines a light into the skin and reads how much comes back; each heartbeat changes that slightly. From the wave it gets heart rate, and with a clean signal the beat-to-beat timing.",
+   "checks": "Resting heart rate at the daily check-in, compared with that person's own usual, alongside the mood they type in. One raised reading means little; a change that lasts several days, together with the typed check-in, is what the agent looks for.",
+   "agent": "It is the body signal for the daily check-in. The agent uses it as support for what the person says, never instead of it, and it never names a condition.",
+   "model": "Planned. No sensor is bought. On the model the check-in runs on the laptop beside the board, with stress typed in by hand."
+  },
+  {
+   "id": "lab-camera-1",
+   "part": "camera",
+   "room": "lab",
+   "floor": 1,
+   "pos": [
+    9.5,
+    4.6,
+    2.3
+   ],
+   "where": "Above the lab door, facing the benches",
+   "does": "A small camera that turns a face into a few numbers on board and then throws the picture away: blink rate, how long the eyes stay closed, yawns, brow tension, head position, and pulse estimated from skin color.",
+   "checks": "Signs of tiredness and change from that person's own usual. It does not read emotions and it cannot tell why a number moved. No video is stored or sent. Each person agrees to it and can switch it off.",
+   "agent": "In the site's example, crew member B shows tiredness signs here, so the lab light goes brighter and cooler, the fan steps up and the agent suggests a break. It is never used alone: the agent waits for a second signal or asks at check-in before it changes anything.",
+   "model": "Idea only. No camera is in the parts list and nothing is tested. There are none in the crew quarters, the wash room or the bathroom."
+  },
+  {
+   "id": "gym-pulse-1",
+   "part": "pulse",
+   "room": "gym",
+   "floor": 1,
+   "pos": [
+    1.98,
+    5.61,
+    1.24
+   ],
+   "where": "On the handlebar of the exercise cycle",
+   "does": "A grip pulse sensor that reads heart rate through the hands while riding.",
+   "checks": "Heart rate during exercise and how quickly it comes back down afterwards (recovery), compared with that person's earlier sessions. These readings are kept apart from the stress signals, because to a sensor exercise looks exactly like stress.",
+   "agent": "The agent uses it to pace the session lighting and fan, and to notice a slow change in fitness over weeks. It does not count gym readings as stress.",
+   "model": "Planned. No sensor is bought and no pin is chosen."
+  },
+  {
+   "id": "gym-ledzone-1",
+   "part": "ledzone",
+   "room": "gym",
+   "floor": 1,
+   "pos": [
+    1.5,
+    6.5,
+    2.6
+   ],
+   "where": "Ceiling strip over the treadmill and cycle",
+   "does": "A short run of addressable RGB pixels in the ceiling line. Each pixel mixes red, green and blue, so the room can go from cool white to warm amber and dim smoothly.",
+   "checks": "It measures nothing; it is an output. What gets checked is the result: after a light change, did this crew member leave it, turn it down or switch it off?",
+   "agent": "Bright and cool during a session, then it eases down for the cool-down. A manual change by the crew always wins, and the agent learns from it.",
+   "model": "Planned: a cut length of the same WS2812B strip under the wall top of this room, on its own data pin. Not wired yet; pin not chosen."
+  },
+  {
+   "id": "gym-speaker-1",
+   "part": "speaker",
+   "room": "gym",
+   "floor": 1,
+   "pos": [
+    0.6,
+    8.4,
+    2.5
+   ],
+   "where": "Front corner above the stretch mat",
+   "does": "Plays the room's soundscape: a steady tuned hum laid over fan and machine noise so it reads as one calm sound, and sleep sounds at night.",
+   "checks": "It measures nothing. The check is behavioral: volume and scene changes the crew makes by hand are logged, so the agent can tell which sounds this person keeps and which they switch off.",
+   "agent": "Workout sound during a session; the masking hum covers the treadmill for the rooms next door.",
+   "model": "Planned: no speaker or amplifier has been chosen and no pin is assigned. The tone set is the team's research topic and has not been tested."
+  },
+  {
+   "id": "gym-camera-1",
+   "part": "camera",
+   "room": "gym",
+   "floor": 1,
+   "pos": [
+    2.3,
+    4.5,
+    2.3
+   ],
+   "where": "Above the gym door",
+   "does": "A small camera that turns a face into a few numbers on board and then throws the picture away: blink rate, how long the eyes stay closed, yawns, brow tension, head position, and pulse estimated from skin color.",
+   "checks": "Signs of tiredness and change from that person's own usual. It does not read emotions and it cannot tell why a number moved. No video is stored or sent. Each person agrees to it and can switch it off.",
+   "agent": "In the site's example, crew member C has a raised pulse and a tense brow here. The camera cannot tell exercise from strain, so the agent waits and asks at check-in. It is never used alone: the agent waits for a second signal or asks at check-in before it changes anything.",
+   "model": "Idea only. No camera is in the parts list and nothing is tested. There are none in the crew quarters, the wash room or the bathroom."
+  },
+  {
+   "id": "galley-ledzone-1",
+   "part": "ledzone",
+   "room": "galley",
+   "floor": 1,
+   "pos": [
+    5.43,
+    7.52,
+    2.0
+   ],
+   "where": "The three pendant lights over the dining table",
+   "does": "A short run of addressable RGB pixels in the ceiling line. Each pixel mixes red, green and blue, so the room can go from cool white to warm amber and dim smoothly.",
+   "checks": "It measures nothing; it is an output. What gets checked is the result: after a light change, did this crew member leave it, turn it down or switch it off?",
+   "agent": "Warm light at meal times to make the table the social center; brighter task light along the counters while cooking. A manual change by the crew always wins, and the agent learns from it.",
+   "model": "Planned: a cut length of the same WS2812B strip under the wall top of this room, on its own data pin. Not wired yet; pin not chosen."
+  },
+  {
+   "id": "galley-speaker-1",
+   "part": "speaker",
+   "room": "galley",
+   "floor": 1,
+   "pos": [
+    5.43,
+    8.7,
+    2.3
+   ],
+   "where": "Above the banquette, under the wall screen",
+   "does": "Plays the room's soundscape: a steady tuned hum laid over fan and machine noise so it reads as one calm sound, and sleep sounds at night.",
+   "checks": "It measures nothing. The check is behavioral: volume and scene changes the crew makes by hand are logged, so the agent can tell which sounds this person keeps and which they switch off.",
+   "agent": "Soft background at meals. This is also where a group prompt would be spoken, such as a shared-meal reminder.",
+   "model": "Planned: no speaker or amplifier has been chosen and no pin is assigned. The tone set is the team's research topic and has not been tested."
+  },
+  {
+   "id": "galley-camera-1",
+   "part": "camera",
+   "room": "galley",
+   "floor": 1,
+   "pos": [
+    5.4,
+    4.5,
+    2.3
+   ],
+   "where": "Above the galley opening, facing the table",
+   "does": "A small camera that turns a face into a few numbers on board and then throws the picture away: blink rate, how long the eyes stay closed, yawns, brow tension, head position, and pulse estimated from skin color.",
+   "checks": "Signs of tiredness and change from that person's own usual. It does not read emotions and it cannot tell why a number moved. No video is stored or sent. Each person agrees to it and can switch it off.",
+   "agent": "In the site's example, crew member A reads as normal here, so nothing changes. It is never used alone: the agent waits for a second signal or asks at check-in before it changes anything.",
+   "model": "Idea only. No camera is in the parts list and nothing is tested. There are none in the crew quarters, the wash room or the bathroom."
+  },
+  {
+   "id": "q1-ledloop-1",
+   "part": "ledloop",
+   "room": "q1",
+   "floor": 2,
+   "pos": [
+    1.2,
+    2.0,
+    2.6
+   ],
+   "where": "This room's stretch of the loop, along the top of the outer wall",
+   "does": "One continuous strip of addressable RGB pixels around the top of the upper-floor wall. Every pixel is set on its own, so each room's stretch of the loop can have its own color and brightness.",
+   "checks": "It measures nothing. What is checked is this person's response: when they dim it, brighten it or switch it off by hand, that is logged as their preference.",
+   "agent": "Dims toward this person's own bedtime and rises before they wake. The agent learns the times from their manual changes, so each of the four rooms ends up different.",
+   "model": "On hand: the WS2812B strip. Data to ESP32 GPIO 5 (a 330 Ω resistor in the data line is optional), power from the 5 V rail, never from an ESP32 pin. Brightness is capped in firmware. The channel that holds the strip at the wall top is not in the print pieces yet."
+  },
+  {
+   "id": "q1-speaker-1",
+   "part": "speaker",
+   "room": "q1",
+   "floor": 2,
+   "pos": [
+    1.75,
+    1.0,
+    1.9
+   ],
+   "where": "In the headboard panel above the pillow",
+   "does": "Plays the room's soundscape: a steady tuned hum laid over fan and machine noise so it reads as one calm sound, and sleep sounds at night.",
+   "checks": "It measures nothing. The check is behavioral: volume and scene changes the crew makes by hand are logged, so the agent can tell which sounds this person keeps and which they switch off.",
+   "agent": "This person's own sleep sounds at night, at the volume they chose. They can change the scene or turn it off, and the agent remembers.",
+   "model": "Planned: no speaker or amplifier has been chosen and no pin is assigned. The tone set is the team's research topic and has not been tested."
+  },
+  {
+   "id": "q1-band-1",
+   "part": "band",
+   "room": "q1",
+   "floor": 2,
+   "pos": [
+    3.0,
+    0.75,
+    0.8
+   ],
+   "where": "Charging spot on the desk; worn on the wrist the rest of the time (coral band)",
+   "does": "A wrist band that would read pulse, beat-to-beat timing, skin temperature, sleep and movement through the day and night.",
+   "checks": "Each person's own usual, and several signals moving together rather than one odd reading: for example shorter sleep, a higher resting pulse and less movement over several days.",
+   "agent": "Would give the agent a body signal between check-ins. Data stays on board, the person can switch the band off, and it supports the crew without diagnosing.",
+   "model": "Concept. No device is chosen or bought."
+  },
+  {
+   "id": "q2-ledloop-1",
+   "part": "ledloop",
+   "room": "q2",
+   "floor": 2,
+   "pos": [
+    1.2,
+    5.6,
+    2.6
+   ],
+   "where": "This room's stretch of the loop, along the top of the outer wall",
+   "does": "One continuous strip of addressable RGB pixels around the top of the upper-floor wall. Every pixel is set on its own, so each room's stretch of the loop can have its own color and brightness.",
+   "checks": "It measures nothing. What is checked is this person's response: when they dim it, brighten it or switch it off by hand, that is logged as their preference.",
+   "agent": "Dims toward this person's own bedtime and rises before they wake. The agent learns the times from their manual changes, so each of the four rooms ends up different.",
+   "model": "On hand: the WS2812B strip. Data to ESP32 GPIO 5 (a 330 Ω resistor in the data line is optional), power from the 5 V rail, never from an ESP32 pin. Brightness is capped in firmware. The channel that holds the strip at the wall top is not in the print pieces yet."
+  },
+  {
+   "id": "q2-speaker-1",
+   "part": "speaker",
+   "room": "q2",
+   "floor": 2,
+   "pos": [
+    1.75,
+    6.6,
+    1.9
+   ],
+   "where": "In the headboard panel above the pillow",
+   "does": "Plays the room's soundscape: a steady tuned hum laid over fan and machine noise so it reads as one calm sound, and sleep sounds at night.",
+   "checks": "It measures nothing. The check is behavioral: volume and scene changes the crew makes by hand are logged, so the agent can tell which sounds this person keeps and which they switch off.",
+   "agent": "This person's own sleep sounds at night, at the volume they chose. They can change the scene or turn it off, and the agent remembers.",
+   "model": "Planned: no speaker or amplifier has been chosen and no pin is assigned. The tone set is the team's research topic and has not been tested."
+  },
+  {
+   "id": "q2-band-1",
+   "part": "band",
+   "room": "q2",
+   "floor": 2,
+   "pos": [
+    3.0,
+    6.7,
+    0.8
+   ],
+   "where": "Charging spot on the desk; worn on the wrist the rest of the time (blue band)",
+   "does": "A wrist band that would read pulse, beat-to-beat timing, skin temperature, sleep and movement through the day and night.",
+   "checks": "Each person's own usual, and several signals moving together rather than one odd reading: for example shorter sleep, a higher resting pulse and less movement over several days.",
+   "agent": "Would give the agent a body signal between check-ins. Data stays on board, the person can switch the band off, and it supports the crew without diagnosing.",
+   "model": "Concept. No device is chosen or bought."
+  },
+  {
+   "id": "q3-ledloop-1",
+   "part": "ledloop",
+   "room": "q3",
+   "floor": 2,
+   "pos": [
+    10.8,
+    2.0,
+    2.6
+   ],
+   "where": "This room's stretch of the loop, along the top of the outer wall",
+   "does": "One continuous strip of addressable RGB pixels around the top of the upper-floor wall. Every pixel is set on its own, so each room's stretch of the loop can have its own color and brightness.",
+   "checks": "It measures nothing. What is checked is this person's response: when they dim it, brighten it or switch it off by hand, that is logged as their preference.",
+   "agent": "Dims toward this person's own bedtime and rises before they wake. The agent learns the times from their manual changes, so each of the four rooms ends up different.",
+   "model": "On hand: the WS2812B strip. Data to ESP32 GPIO 5 (a 330 Ω resistor in the data line is optional), power from the 5 V rail, never from an ESP32 pin. Brightness is capped in firmware. The channel that holds the strip at the wall top is not in the print pieces yet."
+  },
+  {
+   "id": "q3-speaker-1",
+   "part": "speaker",
+   "room": "q3",
+   "floor": 2,
+   "pos": [
+    10.25,
+    1.0,
+    1.9
+   ],
+   "where": "In the headboard panel above the pillow",
+   "does": "Plays the room's soundscape: a steady tuned hum laid over fan and machine noise so it reads as one calm sound, and sleep sounds at night.",
+   "checks": "It measures nothing. The check is behavioral: volume and scene changes the crew makes by hand are logged, so the agent can tell which sounds this person keeps and which they switch off.",
+   "agent": "This person's own sleep sounds at night, at the volume they chose. They can change the scene or turn it off, and the agent remembers.",
+   "model": "Planned: no speaker or amplifier has been chosen and no pin is assigned. The tone set is the team's research topic and has not been tested."
+  },
+  {
+   "id": "q3-band-1",
+   "part": "band",
+   "room": "q3",
+   "floor": 2,
+   "pos": [
+    9.0,
+    0.75,
+    0.8
+   ],
+   "where": "Charging spot on the desk; worn on the wrist the rest of the time (sage band)",
+   "does": "A wrist band that would read pulse, beat-to-beat timing, skin temperature, sleep and movement through the day and night.",
+   "checks": "Each person's own usual, and several signals moving together rather than one odd reading: for example shorter sleep, a higher resting pulse and less movement over several days.",
+   "agent": "Would give the agent a body signal between check-ins. Data stays on board, the person can switch the band off, and it supports the crew without diagnosing.",
+   "model": "Concept. No device is chosen or bought."
+  },
+  {
+   "id": "q4-ledloop-1",
+   "part": "ledloop",
+   "room": "q4",
+   "floor": 2,
+   "pos": [
+    10.8,
+    5.2,
+    2.6
+   ],
+   "where": "This room's stretch of the loop, along the top of the outer wall",
+   "does": "One continuous strip of addressable RGB pixels around the top of the upper-floor wall. Every pixel is set on its own, so each room's stretch of the loop can have its own color and brightness.",
+   "checks": "It measures nothing. What is checked is this person's response: when they dim it, brighten it or switch it off by hand, that is logged as their preference.",
+   "agent": "Dims toward this person's own bedtime and rises before they wake. The agent learns the times from their manual changes, so each of the four rooms ends up different.",
+   "model": "On hand: the WS2812B strip. Data to ESP32 GPIO 5 (a 330 Ω resistor in the data line is optional), power from the 5 V rail, never from an ESP32 pin. Brightness is capped in firmware. The channel that holds the strip at the wall top is not in the print pieces yet."
+  },
+  {
+   "id": "q4-speaker-1",
+   "part": "speaker",
+   "room": "q4",
+   "floor": 2,
+   "pos": [
+    10.25,
+    6.1,
+    1.9
+   ],
+   "where": "In the headboard panel above the pillow",
+   "does": "Plays the room's soundscape: a steady tuned hum laid over fan and machine noise so it reads as one calm sound, and sleep sounds at night.",
+   "checks": "It measures nothing. The check is behavioral: volume and scene changes the crew makes by hand are logged, so the agent can tell which sounds this person keeps and which they switch off.",
+   "agent": "This person's own sleep sounds at night, at the volume they chose. They can change the scene or turn it off, and the agent remembers.",
+   "model": "Planned: no speaker or amplifier has been chosen and no pin is assigned. The tone set is the team's research topic and has not been tested."
+  },
+  {
+   "id": "q4-band-1",
+   "part": "band",
+   "room": "q4",
+   "floor": 2,
+   "pos": [
+    9.0,
+    6.7,
+    0.8
+   ],
+   "where": "Charging spot on the desk; worn on the wrist the rest of the time (mustard band)",
+   "does": "A wrist band that would read pulse, beat-to-beat timing, skin temperature, sleep and movement through the day and night.",
+   "checks": "Each person's own usual, and several signals moving together rather than one odd reading: for example shorter sleep, a higher resting pulse and less movement over several days.",
+   "agent": "Would give the agent a body signal between check-ins. Data stays on board, the person can switch the band off, and it supports the crew without diagnosing.",
+   "model": "Concept. No device is chosen or bought."
+  },
+  {
+   "id": "bath-ledloop-1",
+   "part": "ledloop",
+   "room": "bath",
+   "floor": 2,
+   "pos": [
+    4.5,
+    0.45,
+    2.6
+   ],
+   "where": "Along the top of the back wall",
+   "does": "One continuous strip of addressable RGB pixels around the top of the upper-floor wall. Every pixel is set on its own, so each room's stretch of the loop can have its own color and brightness.",
+   "checks": "It measures nothing. No cameras or body sensors are planned for this room.",
+   "agent": "Low and warm at night so a visit does not wake the body up; bright and neutral in the morning.",
+   "model": "On hand: the WS2812B strip. Data to ESP32 GPIO 5 (a 330 Ω resistor in the data line is optional), power from the 5 V rail, never from an ESP32 pin. Brightness is capped in firmware. The channel that holds the strip at the wall top is not in the print pieces yet."
+  },
+  {
+   "id": "bath-speaker-1",
+   "part": "speaker",
+   "room": "bath",
+   "floor": 2,
+   "pos": [
+    5.5,
+    2.6,
+    2.5
+   ],
+   "where": "Ceiling near the door",
+   "does": "Plays the room's soundscape: a steady tuned hum laid over fan and machine noise so it reads as one calm sound, and sleep sounds at night.",
+   "checks": "It measures nothing. The check is behavioral: volume and scene changes the crew makes by hand are logged, so the agent can tell which sounds this person keeps and which they switch off.",
+   "agent": "Low masking sound only.",
+   "model": "Planned: no speaker or amplifier has been chosen and no pin is assigned. The tone set is the team's research topic and has not been tested."
+  },
+  {
+   "id": "landing-ledloop-1",
+   "part": "ledloop",
+   "room": "landing",
+   "floor": 2,
+   "pos": [
+    7.7,
+    0.45,
+    2.6
+   ],
+   "where": "Along the top of the back wall above the stair",
+   "does": "One continuous strip of addressable RGB pixels around the top of the upper-floor wall. Every pixel is set on its own, so each room's stretch of the loop can have its own color and brightness.",
+   "checks": "It measures nothing.",
+   "agent": "A soft guide light at night so the stair can be used without waking the floor.",
+   "model": "On hand: the WS2812B strip. Data to ESP32 GPIO 5 (a 330 Ω resistor in the data line is optional), power from the 5 V rail, never from an ESP32 pin. Brightness is capped in firmware. The channel that holds the strip at the wall top is not in the print pieces yet."
+  },
+  {
+   "id": "lounge-ledloop-1",
+   "part": "ledloop",
+   "room": "lounge",
+   "floor": 2,
+   "pos": [
+    6.0,
+    7.05,
+    2.6
+   ],
+   "where": "Along the top of the front wall, above the greenhouse door",
+   "does": "One continuous strip of addressable RGB pixels around the top of the upper-floor wall. Every pixel is set on its own, so each room's stretch of the loop can have its own color and brightness.",
+   "checks": "It measures nothing. The crew's manual changes in the lounge are the feedback.",
+   "agent": "Follows the evening: neutral in the day, warmer and lower as the floor winds down. It is paired with the grow lights outside so the two do not fight.",
+   "model": "On hand: the WS2812B strip. Data to ESP32 GPIO 5 (a 330 Ω resistor in the data line is optional), power from the 5 V rail, never from an ESP32 pin. Brightness is capped in firmware. The channel that holds the strip at the wall top is not in the print pieces yet."
+  },
+  {
+   "id": "lounge-speaker-1",
+   "part": "speaker",
+   "room": "lounge",
+   "floor": 2,
+   "pos": [
+    8.2,
+    4.05,
+    0.75
+   ],
+   "where": "In the media cabinet under the wall screen",
+   "does": "Plays the room's soundscape: a steady tuned hum laid over fan and machine noise so it reads as one calm sound, and sleep sounds at night.",
+   "checks": "It measures nothing. The check is behavioral: volume and scene changes the crew makes by hand are logged, so the agent can tell which sounds this person keeps and which they switch off.",
+   "agent": "Quiet evening sound for reading and talking, and private call audio at the wall screen.",
+   "model": "Planned: no speaker or amplifier has been chosen and no pin is assigned. The tone set is the team's research topic and has not been tested."
+  },
+  {
+   "id": "lounge-camera-1",
+   "part": "camera",
+   "room": "lounge",
+   "floor": 2,
+   "pos": [
+    5.48,
+    3.15,
+    2.2
+   ],
+   "where": "Above the wall screen by the landing",
+   "does": "A small camera that turns a face into a few numbers on board and then throws the picture away: blink rate, how long the eyes stay closed, yawns, brow tension, head position, and pulse estimated from skin color.",
+   "checks": "Signs of tiredness and change from that person's own usual. It does not read emotions and it cannot tell why a number moved. No video is stored or sent. Each person agrees to it and can switch it off.",
+   "agent": "In the site's example, crew member D has switched the camera off here, and the agent respects that. It is never used alone: the agent waits for a second signal or asks at check-in before it changes anything.",
+   "model": "Idea only. No camera is in the parts list and nothing is tested. There are none in the crew quarters, the wash room or the bathroom."
+  },
+  {
+   "id": "greenhouse-grow-1",
+   "part": "grow",
+   "room": "greenhouse",
+   "floor": 2,
+   "pos": [
+    2.61,
+    7.42,
+    1.4
+   ],
+   "where": "Light bars in the left seed rack",
+   "does": "Pixels set to a red, blue and white mix that plants use for growth. They run on a day and night schedule of their own.",
+   "checks": "They measure nothing. Plant growth under them is the test, and that has not been run: crop choices and yields on this site are examples.",
+   "agent": "The agent keeps the grow-light schedule in step with the house lights, so the lounge is not lit pink late at night, and it can suggest garden time as a break.",
+   "model": "Planned: cut lengths of the WS2812B strip on their own data pin. Not wired; pin not chosen."
+  },
+  {
+   "id": "greenhouse-grow-2",
+   "part": "grow",
+   "room": "greenhouse",
+   "floor": 2,
+   "pos": [
+    3.59,
+    7.42,
+    1.4
+   ],
+   "where": "Light bars in the right seed rack",
+   "does": "Pixels set to a red, blue and white mix that plants use for growth. They run on a day and night schedule of their own.",
+   "checks": "They measure nothing. Plant growth under them is the test, and that has not been run: crop choices and yields on this site are examples.",
+   "agent": "The agent keeps the grow-light schedule in step with the house lights, so the lounge is not lit pink late at night, and it can suggest garden time as a break.",
+   "model": "Planned: cut lengths of the WS2812B strip on their own data pin. Not wired; pin not chosen."
+  },
+  {
+   "id": "greenhouse-grow-3",
+   "part": "grow",
+   "room": "greenhouse",
+   "floor": 2,
+   "pos": [
+    6.0,
+    8.52,
+    2.5
+   ],
+   "where": "Overhead bars above the aquaponics tank and the front beds",
+   "does": "Pixels set to a red, blue and white mix that plants use for growth. They run on a day and night schedule of their own.",
+   "checks": "They measure nothing. Plant growth under them is the test, and that has not been run: crop choices and yields on this site are examples.",
+   "agent": "The agent keeps the grow-light schedule in step with the house lights, so the lounge is not lit pink late at night, and it can suggest garden time as a break.",
+   "model": "Planned: cut lengths of the WS2812B strip on their own data pin. Not wired; pin not chosen."
+  },
+  {
+   "id": "greenhouse-grow-4",
+   "part": "grow",
+   "room": "greenhouse",
+   "floor": 2,
+   "pos": [
+    0.14,
+    4.0,
+    2.22
+   ],
+   "where": "Light line over the crew plots",
+   "does": "Pixels set to a red, blue and white mix that plants use for growth. They run on a day and night schedule of their own.",
+   "checks": "They measure nothing. Plant growth under them is the test, and that has not been run: crop choices and yields on this site are examples.",
+   "agent": "The agent keeps the grow-light schedule in step with the house lights, so the lounge is not lit pink late at night, and it can suggest garden time as a break.",
+   "model": "Planned: cut lengths of the WS2812B strip on their own data pin. Not wired; pin not chosen."
+  },
+  {
+   "id": "greenhouse-grow-5",
+   "part": "grow",
+   "room": "greenhouse",
+   "floor": 2,
+   "pos": [
+    11.86,
+    4.0,
+    2.22
+   ],
+   "where": "Light line over the trial beds",
+   "does": "Pixels set to a red, blue and white mix that plants use for growth. They run on a day and night schedule of their own.",
+   "checks": "They measure nothing. Plant growth under them is the test, and that has not been run: crop choices and yields on this site are examples.",
+   "agent": "The agent keeps the grow-light schedule in step with the house lights, so the lounge is not lit pink late at night, and it can suggest garden time as a break.",
+   "model": "Planned: cut lengths of the WS2812B strip on their own data pin. Not wired; pin not chosen."
+  },
+  {
+   "id": "greenhouse-duct-1",
+   "part": "duct",
+   "room": "greenhouse",
+   "floor": 2,
+   "pos": [
+    7.0,
+    7.4,
+    2.4
+   ],
+   "where": "Above the lounge door, where the greenhouse air meets the house air",
+   "does": "A duct and small fan that move air between the greenhouse and the rooms: stale, CO₂-rich air goes to the plants and fresher air comes back through the filter.",
+   "checks": "Nothing directly. With a CO₂ sensor in the utility room, the test would be whether CO₂ falls faster with the duct fan on. The plants support life support; they do not replace it, and no flow or oxygen numbers have been calculated.",
+   "agent": "The agent would open this loop when the house air is stale and the lights are on in the greenhouse.",
+   "model": "Planned. No fan or duct is in the parts on hand, and the path between the floors is not in the print pieces."
+  },
+  {
+   "id": "greenhouse-stake-1",
+   "part": "stake",
+   "room": "greenhouse",
+   "floor": 2,
+   "pos": [
+    11.73,
+    3.8,
+    0.68
+   ],
+   "where": "One stake in each of the five trial beds",
+   "does": "Marker stakes that show where a sensor would go in each comparison bed.",
+   "checks": "Not decided. Soil moisture or light at leaf height are the obvious candidates; the team has not picked one.",
+   "agent": "Would let the agent compare the trial beds and remind the crew when one needs care.",
+   "model": "Concept. Shown in the model as plain stakes."
+  },
+  {
+   "id": "console-esp32-1",
+   "part": "esp32",
+   "room": "console",
+   "floor": 0,
+   "pos": null,
+   "where": "On the breadboard in the control tray, in front of the model",
+   "does": "The controller. It reads the sensors, drives the lights, mist maker and pump, and keeps the safety limits (mist burst length, LED brightness cap).",
+   "checks": "Every reading and every command passes through it. It sends one line of data a second to the laptop and takes commands back.",
+   "agent": "The agent on the laptop decides; the ESP32 checks the request against its limits and then acts.",
+   "model": "On hand. USB serial to the laptop at 115200."
+  },
+  {
+   "id": "console-power-1",
+   "part": "power",
+   "room": "console",
+   "floor": 0,
+   "pos": null,
+   "where": "On the end of the breadboard",
+   "does": "Turns the 9 V wall adapter into the 5 V and 3.3 V rails the parts run on.",
+   "checks": "Only one large load (mist, pump or bright LEDs) runs at a time so the module is not overloaded.",
+   "agent": "None; it is power only.",
+   "model": "On hand, with its 9 V wall adapter."
+  },
+  {
+   "id": "console-laptop-1",
+   "part": "laptop",
+   "room": "console",
+   "floor": 0,
+   "pos": null,
+   "where": "Beside the board",
+   "does": "Runs the dashboard, the daily check-in and the agent.",
+   "checks": "The typed check-in (how the person says they feel) is the strongest signal the system has. In the team's own test, biasing that one input dropped the classifier from 0.83 to 0.54 accuracy on simulated data, which is why it is always paired with other signals.",
+   "agent": "This is where the agent's brain, learner and memory would run, with no internet needed.",
+   "model": "On hand. The agent itself is planned, not built."
+  },
+  {
+   "id": "console-mosfet-1",
+   "part": "mosfet",
+   "room": "console",
+   "floor": 0,
+   "pos": null,
+   "where": "Spare, in the control tray",
+   "does": "An electronic switch that lets a small ESP32 pin turn a larger load on and off.",
+   "checks": "Nothing; it is a driver.",
+   "agent": "Kept for the circulation fan or the air pump.",
+   "model": "On hand, not in use."
+  }
+ ],
+ "panoRooms": {
+  "0": [
+   "airlock"
+  ],
+  "1": [
+   "wash"
+  ],
+  "2": [
+   "stair",
+   "hall"
+  ],
+  "3": [
+   "utility"
+  ],
+  "4": [
+   "lab"
+  ],
+  "5": [
+   "gym"
+  ],
+  "6": [
+   "galley"
+  ],
+  "7": [
+   "lab"
+  ],
+  "8": [
+   "lab"
+  ],
+  "9": [
+   "bath"
+  ],
+  "10": [
+   "q1"
+  ],
+  "11": [
+   "q2"
+  ],
+  "12": [
+   "q3"
+  ],
+  "13": [
+   "q4"
+  ],
+  "14": [
+   "lounge"
+  ],
+  "15": [
+   "lounge"
+  ],
+  "16": [
+   "greenhouse",
+   "lounge"
+  ],
+  "17": [
+   "greenhouse"
+  ],
+  "18": [
+   "greenhouse"
+  ],
+  "19": [
+   "greenhouse"
+  ],
+  "20": [
+   "greenhouse"
+  ],
+  "21": [
+   "console"
+  ],
+  "22": [
+   "console"
+  ]
+ },
+ "eyes": {
+  "0": [
+   1.707,
+   2.354,
+   1.441
+  ],
+  "1": [
+   3.04,
+   2.89,
+   1.58
+  ],
+  "2": [
+   4.29,
+   3.79,
+   1.56
+  ],
+  "3": [
+   8.51,
+   2.59,
+   1.52
+  ],
+  "4": [
+   10.38,
+   2.96,
+   1.58
+  ],
+  "5": [
+   2.4,
+   8.24,
+   1.63
+  ],
+  "6": [
+   5.45,
+   4.02,
+   1.64
+  ],
+  "7": [
+   9.32,
+   4.57,
+   1.59
+  ],
+  "8": [
+   10.55,
+   6.94,
+   1.54
+  ],
+  "9": [
+   6.94,
+   2.61,
+   1.58
+  ],
+  "10": [
+   3.04,
+   3.28,
+   1.55
+  ],
+  "11": [
+   3.55,
+   5.3,
+   1.5
+  ],
+  "12": [
+   8.44,
+   2.51,
+   1.57
+  ],
+  "13": [
+   8.47,
+   5.07,
+   1.56
+  ],
+  "14": [
+   7.34,
+   3.8,
+   1.56
+  ],
+  "15": [
+   6.15,
+   5.98,
+   1.48
+  ],
+  "16": [
+   6,
+   6.43,
+   1.57
+  ],
+  "17": [
+   3.32,
+   8.18,
+   1.39
+  ],
+  "18": [
+   0.699,
+   6.88,
+   1.61
+  ],
+  "19": [
+   11.32,
+   6.92,
+   1.55
+  ],
+  "20": [
+   7.07,
+   8.06,
+   1.51
+  ]
+ }
+}
