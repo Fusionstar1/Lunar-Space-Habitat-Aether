@@ -10,8 +10,8 @@ export interface Revision {
 export const REVISION_LOG: readonly Revision[] = [
   { topic: "Scale", before: "1:30", after: "1:20, so the model fills the 2 ft × 2 ft board" },
   { topic: "Rooms", before: "Bare rooms", after: "Furnished rooms that feel like a home" },
-  { topic: "Greenhouse", before: "Small pod on the side", after: "Working garden wrapped around floor 2" },
-  { topic: "Roof", before: "Plain cap", after: "Crown roof with an atrium skylight" },
+  { topic: "Greenhouse", before: "Small pod on the side", after: "Working garden wrapped around floor 2, enclosed in full-height glazing" },
+  { topic: "Roof", before: "Plain cap", after: "Stepped roof with a gridded skylight, and a flat glass roof over the greenhouse" },
   { topic: "Night", before: "Nothing", after: "Night shell that covers the top-floor glass and carries solar panels" },
   { topic: "Moving around", before: "Ladder; airlock through the wash room", after: "Stair built into the back wall; airlock opens to the main hall" },
 ];
@@ -64,9 +64,9 @@ export interface Feature {
 
 export const V2_FEATURES: readonly Feature[] = [
   {
-    name: "Crown roof",
+    name: "Stepped roof",
     status: "Proposed",
-    text: "A terraced white shell over the upper floor with an atrium skylight in the cap, and a stepped glass canopy over the greenhouse. With the roof on, the habitat is about 7 m tall (355 mm on the model).",
+    text: "Ten stepped rings rise over the upper floor to a flat skylight with a grid of bars. A flat glass roof on a thin frame covers the greenhouse around it. With the roof on, the habitat is about 7.2 m tall (360 mm on the model).",
   },
   {
     name: "Viewing glass",
@@ -89,6 +89,11 @@ export const V2_FEATURES: readonly Feature[] = [
     text: "For launch, a 12 × 5 m furnished core with two side floors folded up against it and the upper floor packed flat on top. On the Moon the side floors fold down, the upper floor inflates, the greenhouse unfolds and the roof goes on.",
   },
   {
+    name: "Outside panels",
+    status: "Proposed",
+    text: "The lower floor is closed on all four sides and finished in white panels with service vents and marker lights. On the model these details are painted or added on; the printed walls are plain.",
+  },
+  {
     name: "Scandinavian palette",
     status: "Proposed",
     text: "Matte white walls, pale birch floors, light oak, and soft blue, blush, sage and ochre accents, one accent per crew room. This changes colors only, not the layout.",
@@ -103,13 +108,11 @@ export interface ModelFact {
 export const MODEL_FACTS: readonly ModelFact[] = [
   { label: "Scale", value: "1:20 (1 m real = 50 mm on the model)" },
   { label: "Footprint", value: "600 × 450 mm on a 609.6 × 609.6 mm board" },
-  { label: "Height", value: "355 mm to the top of the crown roof" },
+  { label: "Height", value: "360 mm to the top of the skylight" },
   { label: "Each floor", value: "140 mm tall (5 mm slab + 135 mm walls)" },
-  { label: "Print pieces", value: "12 floor pieces, 6 per floor, each 200 × 225 mm" },
+  { label: "Print pieces", value: "18 pieces (6 per floor, 6 for the roof) plus a 2-piece skylight grid, with snap joints and pegs" },
   { label: "Printer", value: "Bambu A1 (the pieces do not fit the A1 mini)" },
-  { label: "Furniture", value: "58 pieces on the make-and-paint list" },
-  { label: "Drawings", value: "7 CAD drawing sheets" },
-];
+    ];
 
 export interface VersionEntry {
   version: string;
@@ -125,11 +128,13 @@ export const VERSION_HISTORY: readonly VersionEntry[] = [
   { version: "Design A v4", when: "Oct 6", what: "21 pieces, smooth regolith-dome shell, looser 2.2 mm snaps. This is the model we showed at PDR." },
   { version: "Version 2", when: "Nov 13 on", what: "Full rework at 1:20: both floors redesigned and furnished, wrap-around greenhouse, crown roof." },
   { version: "Version 2, floor 1 update", when: "Dec 6", what: "Gym replaces the wardroom, the galley grows and gains the dining table, and the workshop opens into the lab." },
+  { version: "Revision 13", when: "Dec 13", what: "Realistic design study: closed, paneled lower floor, greenhouse enclosed in glass, stepped roof with a gridded skylight, and detailed furniture and plants. The CAD model and print pieces now follow this shape." },
 ];
 
 export const OPEN_ITEMS: readonly string[] = [
-  "Nothing in version 2 has been printed yet. Piece joints are plain butt joints with no alignment pins.",
-  "The gym and new kitchen are in this site’s model as simple blocks. The print pieces, drawing sheets and furniture list still need the same update.",
+  "Nothing has been printed yet. The print pieces have snap joints and pegs that still need a test print.",
+  "The furniture list and the drawing sheets still describe the layout before revision 13.",
+  "The realistic view is a design study with pre-rendered lighting. Its screens, equipment and the lunar landscape are illustrative.",
   "Dust control inside the airlock, now that it opens to the hall.",
   "One bathroom for four crew on floor 2.",
   "Pressure, shielding and structural loads for a glazed greenhouse on the floor-1 roof, including pane thickness for the fused silica glass.",
