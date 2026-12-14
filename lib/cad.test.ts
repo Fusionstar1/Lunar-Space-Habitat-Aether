@@ -6,7 +6,7 @@ import { decodeCadPiece, parseCadPieceFile } from "./cad.ts";
 // Intent: prove the decoder reads a real piece correctly and refuses malformed input.
 
 test("decodes a real piece inside the 1:20 model bounds", () => {
-  const raw: unknown = JSON.parse(readFileSync(new URL("../public/cad/roof_front.json", import.meta.url), "utf8"));
+  const raw: unknown = JSON.parse(readFileSync(new URL("../public/cad/r13_roof_glass.json", import.meta.url), "utf8"));
   const piece = decodeCadPiece(parseCadPieceFile(raw, "roof_front"), "roof_front");
   assert.equal(piece.positions.length, piece.triangles * 9);
   assert.equal(piece.triangleColors.length, piece.triangles * 3);

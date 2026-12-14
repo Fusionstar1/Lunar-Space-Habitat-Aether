@@ -2,7 +2,8 @@ import type * as ThreeNS from "three";
 import { decodeCadPiece, parseCadPieceFile } from "./cad";
 
 /**
- * Loads the version 2 CAD pieces into three layers, the way the physical model comes apart.
+ * Loads the CAD model (revision 13 shape: paneled lower floor, glazed greenhouse, stepped roof) into three layers,
+ * the way the physical model comes apart.
  * Shared by the Habitat viewer and the agent walkthrough so both show the same model.
  *
  * CAD space: millimeters at 1:20, z up, x from the airlock end, y from the open front to the back wall.
@@ -11,13 +12,16 @@ import { decodeCadPiece, parseCadPieceFile } from "./cad";
 type Three = typeof ThreeNS;
 
 const LAYER_FILES = {
-  floor1: ["core", "back_slab", "back_content", "front_slab", "front_content"],
-  floor2: ["roof_core", "roof_back", "roof_front", "deck", "greenhouse"],
-  crown: ["crown"],
-  crownGlass: ["crown_glass"],
+  floor1: ["r13_floor1"],
+  floor1Glass: ["r13_floor1_glass"],
+  floor2: ["r13_floor2"],
+  floor2Glass: ["r13_floor2_glass"],
+  crown: ["r13_roof"],
+  crownGlass: ["r13_roof_glass"],
 } as const;
 
 const GLASS_OPACITY = 0.38;
+const GREENHOUSE_GLASS_OPACITY = 0.14; // the greenhouse glazing wraps the whole upper floor, so it stays faint
 
 export interface HabitatModel {
   /** Add this to the scene. Its children are in CAD space. */
@@ -51,6 +55,8 @@ export async function loadHabitatModel(THREE: Three, signal: AbortSignal): Promi
     floor2: solid(),
     crown: solid(),
     glass: new THREE.MeshStandardMaterial({ color: 0x9fd0ea, transparent: true, opacity: GLASS_OPACITY, flatShading: true, roughness: 0.3, side: THREE.DoubleSide, depthWrite: false }),
+    floorGlass: new THREE.MeshStandardMaterial({ color: 0x9fd0ea, transparent: true, opacity: GREENHOUSE_GLASS_OPACITY, flatShading: true, roughness: 0.3, side: THREE.DoubleSide, depthWrite: false }),
+    floor2Glass: new THREE.MeshStandardMaterial({ color: 0x9fd0ea, transparent: true, opacity: GREENHOUSE_GLASS_OPACITY, flatShading: true, roughness: 0.3, side: THREE.DoubleSide, depthWrite: false }),
   };
   const geometries: ThreeNS.BufferGeometry[] = [];
 
@@ -77,7 +83,9 @@ export async function loadHabitatModel(THREE: Three, signal: AbortSignal): Promi
   try {
     await Promise.all([
       ...LAYER_FILES.floor1.map((name) => addPiece(name, root, materials.floor1)),
+      ...LAYER_FILES.floor1Glass.map((name) => addPiece(name, root, materials.floorGlass)),
       ...LAYER_FILES.floor2.map((name) => addPiece(name, floor2, materials.floor2)),
+      ...LAYER_FILES.floor2Glass.map((name) => addPiece(name, floor2, materials.floor2Glass)),
       ...LAYER_FILES.crown.map((name) => addPiece(name, crown, materials.crown)),
       ...LAYER_FILES.crownGlass.map((name) => addPiece(name, crown, materials.glass)),
     ]);
@@ -99,6 +107,7 @@ export async function loadHabitatModel(THREE: Three, signal: AbortSignal): Promi
       const clamped = Math.min(1, Math.max(0, opacity));
       if (layer === "floor2") {
         fade(materials.floor2, clamped, 1);
+        fade(materials.floor2Glass, clamped, GREENHOUSE_GLASS_OPACITY);
         floor2.visible = clamped > 0.02;
       } else {
         fade(materials.crown, clamped, 1);
