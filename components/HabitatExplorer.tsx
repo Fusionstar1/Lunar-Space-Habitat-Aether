@@ -40,12 +40,7 @@ function applyView(stage: Stage, mode: ViewMode, room: Room | null) {
   if (room) Object.assign(view, { distance: 1050, focus: { ...room.label, z: FLOOR_TOP_MM[room.floor] + 40 } });
 }
 
-interface HabitatExplorerProps {
-  /** opens the full-screen tour; the button on the model is shown only when this is given */
-  onPlayTour?: () => void;
-}
-
-export function HabitatExplorer({ onPlayTour }: HabitatExplorerProps) {
+export function HabitatExplorer() {
   const sectionRef = useRef<HTMLElement>(null);
   const linked = useRef(false); // the page was opened by a link to a floor or room
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -242,20 +237,6 @@ export function HabitatExplorer({ onPlayTour }: HabitatExplorerProps) {
             ) : null,
           )}
         </div>
-        {onPlayTour && loadState !== "loading" ? (
-          <button type="button" className="tour-play" onClick={onPlayTour}>
-            <span className="tour-play-icon" aria-hidden="true">
-              <i />
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
-                <path d="M8 5.5v13l11-6.5z" />
-              </svg>
-            </span>
-            <span className="tour-play-text">
-              <strong>Play tour</strong>
-              <span>Walk through the inside, room by room</span>
-            </span>
-          </button>
-        ) : null}
         <div className="stage-bar">
           <div className="segmented" role="group" aria-label="View">
             {VIEW_BUTTONS.map((button) => (
