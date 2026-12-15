@@ -45,6 +45,8 @@ class Spring {
 
 const MIN_PITCH = -1.35;
 const MAX_PITCH = 1.5;
+/** how far any part of the model (lifted roof included) can be from the point the camera looks at */
+const MODEL_REACH_MM = 950;
 const MIN_ZOOM = 0.35;
 const MAX_ZOOM = 2.4;
 const CLICK_SLOP_PX = 6;
@@ -294,6 +296,11 @@ export async function createStage(THREE: Three, canvas: HTMLCanvasElement, signa
     if (view.autoRotate && pointers.size === 0 && !calm) view.yaw += dt * 0.14;
     const flat = Math.cos(view.pitch) * distance;
     camera.position.set(target.x + Math.sin(view.yaw) * flat, target.y + Math.sin(view.pitch) * distance, target.z + Math.cos(view.yaw) * flat);
+    // Fit the depth range tightly round the model for this distance. With a fixed wide range (10 to 14000) the
+    // depth buffer could not tell close surfaces apart from far away, so walls flickered as the model turned.
+    camera.near = Math.max(5, distance - MODEL_REACH_MM);
+    camera.far = distance + MODEL_REACH_MM * 1.6;
+    camera.updateProjectionMatrix();
     camera.lookAt(target);
     camera.updateMatrixWorld();
 

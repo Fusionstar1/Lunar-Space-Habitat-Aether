@@ -1,78 +1,85 @@
 /**
- * The guided tour of the CAD model on the Habitat page: what it shows, in what order, and for how long.
+ * The full-screen habitat tour: the pure rules for where the visitor is and where the camera looks.
  *
- * It opens on a drawn 2D plan of each floor, pulls back into the 3D model, lifts the floors apart, then glides through
- * every room of floor 1 and floor 2 and ends back outside. Kept free of React and three.js so the order and
- * timing can be tested; components/HabitatExplorer.tsx plays it.
+ * The tour is a line of stops (rendered 360-degree views, content/tourViews.ts). One number, the position,
+ * says where the visitor is: 3.4 means 40% of the way through stop 3. Scrolling moves the position.
+ * For most of a stop the camera drifts across the room; in the last part it pushes forward and the next
+ * room fades in. Position -1 to 0 is the opening blueprint card. No React or WebGL here, so it can be tested.
  */
-export type TourFloor = 1 | 2;
-
-export type TourStepKind = "plan" | "reveal" | "exploded" | "floor" | "room" | "outro";
-
-export interface TourStep {
-  kind: TourStepKind;
-  floor?: TourFloor;
-  roomId?: string;
-  /** small line above the title */
-  kicker: string;
-  title: string;
-  seconds: number;
-  /** camera tilt for this step, radians above the horizon */
-  pitch: number;
-}
-
-export interface TourRoom {
-  id: string;
-  floor: TourFloor;
+export interface TourView {
+  id: number;
   name: string;
+  section: string;
+  image: string;
+  /** where the camera starts looking, radians */
+  yaw: number;
+  pitch: number;
+  /** how far the camera drifts sideways during the stop, radians */
+  pan: number;
+  /** lens: half-width of the view as a tangent; smaller is closer */
+  zoom: number;
+  /** the sky is in sight, so the sunset is painted in */
+  outdoor: boolean;
+  text: string;
 }
 
-const SECONDS = { plan: 4.2, reveal: 3.2, exploded: 3.6, floor: 2.6, room: 3.4, outro: 3.4 } as const;
-const FLOOR_TITLES: Record<TourFloor, string> = { 1: "The work floor", 2: "The quiet floor" };
+/** share of each stop spent looking around before the move to the next one begins */
+export const DWELL = 0.7;
+export const INTRO_START = -1;
 
-export function buildTour(rooms: readonly TourRoom[]): TourStep[] {
-  const floors = ([1, 2] as const).filter((floor) => rooms.some((room) => room.floor === floor));
-  const steps: TourStep[] = [
-    // the camera waits almost straight above while a plan is showing, so the model appears in the same view
-    ...floors.map((floor): TourStep => ({ kind: "plan", floor, kicker: `Blueprint · floor ${floor}`, title: FLOOR_TITLES[floor], seconds: SECONDS.plan, pitch: 1.4 })),
-    { kind: "reveal", kicker: "Lunar south pole", title: "The habitat", seconds: SECONDS.reveal, pitch: 0.55 },
-    { kind: "exploded", kicker: "How it stacks", title: "Two floors and a roof", seconds: SECONDS.exploded, pitch: 0.42 },
-  ];
-  for (const floor of floors) {
-    const onFloor = rooms.filter((room) => room.floor === floor);
-    steps.push({ kind: "floor", floor, kicker: `Floor ${floor}`, title: FLOOR_TITLES[floor], seconds: SECONDS.floor, pitch: 0.95 });
-    for (const room of onFloor) steps.push({ kind: "room", floor, roomId: room.id, kicker: `Floor ${floor}`, title: room.name, seconds: SECONDS.room, pitch: 0.8 });
-  }
-  steps.push({ kind: "outro", kicker: "Aether", title: "A home that looks after its crew", seconds: SECONDS.outro, pitch: 0.55 });
-  return steps;
+export const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
+const smooth = (t: number) => t * t * (3 - 2 * t);
+
+/** The furthest the position may go: the end of the last stop's look-around. */
+export function tourEnd(count: number): number {
+  return count <= 0 ? 0 : count - 1 + DWELL;
 }
 
-export function tourSeconds(steps: readonly TourStep[]): number {
-  return steps.reduce((sum, step) => sum + step.seconds, 0);
+export function clampPosition(position: number, count: number): number {
+  return Number.isFinite(position) ? clamp(position, INTRO_START, tourEnd(count)) : INTRO_START;
 }
 
-/** When a step starts, in seconds from the beginning of the tour. */
-export function stepStart(steps: readonly TourStep[], index: number): number {
-  const clamped = Math.max(0, Math.min(index, steps.length));
-  return tourSeconds(steps.slice(0, clamped));
-}
-
-export interface TourPosition {
+export interface TourFrame {
+  /** the stop on screen */
   index: number;
-  /** 0 to 1 through the whole tour */
-  progress: number;
-  done: boolean;
+  /** the stop fading in, or the same stop when none is */
+  next: number;
+  /** 0 to 1 through the look-around */
+  dwell: number;
+  /** 0 to 1 through the fade to the next stop */
+  blend: number;
+  /** 1 while the opening card fully covers the view, 0 once it has gone */
+  intro: number;
 }
 
-export function tourPosition(steps: readonly TourStep[], elapsed: number): TourPosition {
-  const total = tourSeconds(steps);
-  if (steps.length === 0 || total <= 0) return { index: 0, progress: 1, done: true };
-  if (!(elapsed > 0)) return { index: 0, progress: 0, done: false }; // also covers NaN
-  if (elapsed >= total) return { index: steps.length - 1, progress: 1, done: true };
-  let start = 0;
-  for (let index = 0; index < steps.length; index++) {
-    start += steps[index]!.seconds;
-    if (elapsed < start) return { index, progress: elapsed / total, done: false };
-  }
-  return { index: steps.length - 1, progress: 1, done: true };
+export function tourFrame(position: number, count: number): TourFrame {
+  if (count <= 0) return { index: 0, next: 0, dwell: 0, blend: 0, intro: 1 };
+  const p = clampPosition(position, count);
+  if (p < 0) return { index: 0, next: 0, dwell: 0, blend: 0, intro: smooth(clamp(-p * 1.6, 0, 1)) };
+  const index = Math.min(count - 1, Math.floor(p));
+  const part = p - index;
+  const last = index === count - 1;
+  const blend = last ? 0 : smooth(clamp((part - DWELL) / (1 - DWELL), 0, 1));
+  return { index, next: blend > 0 ? index + 1 : index, dwell: clamp(part / DWELL, 0, 1), blend, intro: 0 };
+}
+
+export interface TourCamera {
+  yaw: number;
+  pitch: number;
+  lens: number;
+}
+
+/**
+ * Where the camera looks at a stop. `dwell` drifts it across the room; `push` (0 to 1) moves it forward on the
+ * way out, and `arrive` (1 to 0) lets it settle on the way in, so a change of room feels like moving ahead.
+ */
+export function viewCamera(view: TourView, dwell: number, push = 0, arrive = 0): TourCamera {
+  const eased = smooth(clamp(dwell, 0, 1));
+  const lens = view.zoom * (1.07 - 0.14 * eased) * (1 - 0.3 * clamp(push, 0, 1)) * (1 + 0.28 * clamp(arrive, 0, 1));
+  return { yaw: view.yaw + view.pan * (eased - 0.5), pitch: view.pitch + 0.048 * (eased - 0.5), lens };
+}
+
+/** The first stop of each section, in order, for the chapter marks. */
+export function sectionStarts(views: readonly TourView[]): { section: string; index: number }[] {
+  return views.flatMap((view, index) => (index === 0 || views[index - 1]!.section !== view.section ? [{ section: view.section, index }] : []));
 }
