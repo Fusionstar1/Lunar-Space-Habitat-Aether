@@ -228,6 +228,42 @@ figcaption { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0
 .stage-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
 .stage-label { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: auto; font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.2; white-space: nowrap; color: #fff; background: rgba(9, 5, 20, 0.82); border: 1px solid var(--line-strong); border-radius: 999px; padding: 4px 9px; cursor: pointer; will-change: transform; transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
 .stage-label:hover, .stage-label.is-on { color: #07040f; background: var(--accent); border-color: var(--accent); }
+/* the guided tour of the CAD model (lib/tour.ts, components/HabitatExplorer.tsx) */
+.explorer-stage canvas, .explorer-stage .stage-labels { transition: opacity 0.7s ease; }
+.explorer-stage.is-blueprint canvas, .explorer-stage.is-blueprint .stage-labels { opacity: 0; }
+.explorer-stage::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s ease; pointer-events: none; background: linear-gradient(rgba(150, 205, 255, 0.09) 1px, transparent 1px) 0 0 / 34px 34px, linear-gradient(90deg, rgba(150, 205, 255, 0.09) 1px, transparent 1px) 0 0 / 34px 34px, radial-gradient(90% 80% at 50% 40%, #17365c 0%, #0b1a30 75%); }
+.explorer-stage.is-blueprint::before { opacity: 1; }
+.blueprint-plan { position: absolute; inset: 6% 6% 16%; width: 88%; height: 78%; z-index: 2; pointer-events: none; fill: none; stroke: #bfe2ff; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(150, 205, 255, 0.35)); }
+.blueprint-outline { stroke-width: 5; stroke-dasharray: 1; stroke-dashoffset: 1; animation: blueprint-draw 1.4s ease-out forwards; }
+.blueprint-room { stroke-width: 2; fill: rgba(150, 205, 255, 0.05); stroke-dasharray: 1; stroke-dashoffset: 1; animation: blueprint-draw 1.6s 0.35s ease-out forwards; }
+.blueprint-name { fill: #e8f4ff; stroke: none; font: 500 15px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; text-anchor: middle; dominant-baseline: middle; opacity: 0; animation: blueprint-fade 0.6s 1.5s ease-out forwards; }
+.blueprint-dim { stroke-width: 1.5; opacity: 0; animation: blueprint-fade 0.6s 1.2s ease-out forwards; }
+.blueprint-dim text { fill: #bfe2ff; stroke: none; font: 500 16px var(--font-mono); letter-spacing: 0.1em; text-anchor: middle; }
+@keyframes blueprint-draw { to { stroke-dashoffset: 0; } }
+@keyframes blueprint-fade { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .blueprint-outline, .blueprint-room { animation: none; stroke-dashoffset: 0; } .blueprint-name, .blueprint-dim { animation: none; opacity: 1; } }
+.explorer-stage.is-touring .stage-bar { opacity: 0; pointer-events: none; }
+.explorer-stage.is-touring .model-hint { display: none; }
+.explorer-stage.is-touring .stage-bar .segmented { pointer-events: none; }
+.tour-play { position: absolute; z-index: 3; left: 14px; top: 14px; display: flex; align-items: center; gap: 12px; padding: 8px 18px 8px 8px; border: 1px solid rgba(98, 227, 179, 0.45); border-radius: 999px; background: linear-gradient(120deg, rgba(98, 227, 179, 0.16), rgba(140, 110, 255, 0.16)), rgba(9, 5, 20, 0.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #fff; cursor: pointer; text-align: left; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35), 0 0 24px rgba(98, 227, 179, 0.12); transition: border-color 0.2s, box-shadow 0.25s, translate 0.2s; }
+.tour-play:hover, .tour-play:focus-visible { border-color: #62e3b3; box-shadow: 0 10px 34px rgba(0, 0, 0, 0.4), 0 0 34px rgba(98, 227, 179, 0.3); translate: 0 -1px; }
+.tour-play-icon { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #62e3b3; color: #07140f; }
+.tour-play-icon svg { position: relative; translate: 1px 0; }
+.tour-play-icon i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid #62e3b3; animation: tour-ring 2.2s ease-out infinite; }
+.tour-play-text { display: grid; gap: 1px; }
+.tour-play-text strong { font: 600 0.92rem var(--font-head); letter-spacing: 0.04em; }
+.tour-play-text span { font-size: 0.72rem; color: var(--muted); }
+@keyframes tour-ring { 0% { opacity: 0.8; scale: 1; } 100% { opacity: 0; scale: 1.9; } }
+.tour-cta { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px 9px 14px; border: 0; border-radius: 999px; background: linear-gradient(120deg, #62e3b3, #8fd0ff); color: #07140f; font: 700 0.82rem var(--font-head); letter-spacing: 0.04em; cursor: pointer; box-shadow: 0 0 22px rgba(98, 227, 179, 0.3); transition: box-shadow 0.25s, translate 0.2s; }
+.tour-cta:hover, .tour-cta:focus-visible { box-shadow: 0 0 34px rgba(98, 227, 179, 0.55); translate: 0 -1px; }
+.tour-hud { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(180deg, transparent 62%, rgba(7, 4, 15, 0.7)); }
+.tour-caption { position: absolute; left: 26px; bottom: 30px; right: 250px; }
+.tour-kicker { display: block; font: 500 0.7rem var(--font-mono); letter-spacing: 0.24em; text-transform: uppercase; color: #f3dfb4; }
+.tour-title { display: block; margin-top: 6px; font: 500 clamp(1.5rem, 3.2vw, 2.5rem) / 1.05 var(--font-head); letter-spacing: -0.01em; color: #fff; text-shadow: 0 2px 24px rgba(7, 4, 15, 0.9); }
+.tour-controls { position: absolute; right: 14px; bottom: 22px; pointer-events: auto; }
+.tour-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, #62e3b3, #8fd0ff); transform-origin: 0 50%; transition: scale 0.12s linear; }
+@media (max-width: 760px) { .tour-play-text span { display: none; } .tour-caption { right: 20px; bottom: 74px; left: 18px; } .tour-controls { right: 10px; bottom: 14px; } }
+@media (prefers-reduced-motion: reduce) { .tour-play-icon i { animation: none; } .explorer-stage canvas { transition: none; } }
 .stage-bar { position: absolute; z-index: 3; left: 14px; right: 14px; bottom: 14px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; pointer-events: none; }
 .segmented { display: flex; pointer-events: auto; padding: 3px; border: 1px solid var(--line-strong); border-radius: 999px; background: rgba(9, 5, 20, 0.8); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .segmented button { position: relative; font: 600 0.8rem var(--font-head); color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 7px 13px; cursor: pointer; min-width: 34px; transition: color 0.2s; }
@@ -669,6 +705,8 @@ main:has(.dm) { padding-top: 0; }
 /* the sun emblem is a 440-unit square picture centered on map point (740, 106); it turns about its own center */
 .dm-crest { position: absolute; left: 35.135cqw; top: -7.703cqw; width: 29.73cqw; height: 29.73cqw; max-width: none; pointer-events: none; opacity: 0.66; animation: dm-crest-turn 240s linear infinite; }
 .dm-crest.is-still { animation: none; }
+/* the seated figure: its empty circle sits exactly on the Habitat button (box printed by tools/figure_build.py) */
+.dm-figure { position: absolute; left: 27.405cqw; top: 4.054cqw; width: 45.546cqw; height: auto; max-width: none; pointer-events: none; opacity: 0.9; }
 @keyframes dm-crest-turn { to { rotate: 360deg; } }
 .dm-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: url(#dm-ink); }
 .dm-lines.is-second { opacity: 0.4; translate: 0.07cqw 0.05cqw; }
@@ -725,7 +763,7 @@ main:has(.dm) { padding-top: 0; }
 @media (max-width: 760px) {
   /* on a phone the stops become a grid, with the habitat and the Moon under them */
   .dm-map { aspect-ratio: auto; width: auto; margin: 0 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 26px 10px; padding-bottom: 46cqw; }
-  .dm-lines, .dm-side, .dm-planets, .dm-grid, .dm-paper, .dm-crest, .dm-sunglow { display: none; }
+  .dm-lines, .dm-side, .dm-planets, .dm-grid, .dm-paper, .dm-crest, .dm-figure, .dm-sunglow { display: none; }
   .dm-node { position: static; translate: none; width: auto; --s: 26cqw !important; }
   .dm-node b { font-size: 0.68rem; letter-spacing: 0.2em; white-space: normal; text-align: center; margin-top: 12px; }
   .dm-about { display: none; }

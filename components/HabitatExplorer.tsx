@@ -1,10 +1,11 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CONSOLE_ROOM, ELECTRONICS_NOTE, electronicsFor } from "@/content/roomElectronics";
 import { FLOORS, ROOMS, roomAt, type FloorId, type Room } from "@/content/rooms";
 import { parseRoomLink } from "@/lib/roomLink";
+import { buildTour, stepStart, tourPosition, tourSeconds, type TourStep } from "@/lib/tour";
 import { createRoomMarker, createStage, FLOOR_TOP_MM, PLAN_DEPTH_M, PLAN_WIDTH_M, placeLabels, WALL_MM, type Stage } from "@/lib/stage";
 import { ModelHint } from "./ModelHint";
 import { GlowButton, PressButton, SPRING, Stagger, StaggerItem } from "./motion";
@@ -27,6 +28,11 @@ const VIEW_BUTTONS: readonly { mode: ViewMode; label: string }[] = [
   { mode: 2, label: "Floor 2" },
 ];
 const FETCH_TIMEOUT_MS = 20_000;
+const TOUR = buildTour(ROOMS);
+const TOUR_MINUTES = Math.max(1, Math.round(tourSeconds(TOUR) / 60));
+const TOUR_TICK_MS = 100;
+const TOUR_MAX_STEP_S = 1.5; // the most one late tick may add, so a stalled tab cannot skip whole stops
+
 const MM_PER_M = 50; // 1:20 model
 const CONSOLE_PARTS = electronicsFor(CONSOLE_ROOM);
 
@@ -40,7 +46,49 @@ function applyView(stage: Stage, mode: ViewMode, room: Room | null) {
   if (room) Object.assign(view, { distance: 1050, focus: { ...room.label, z: FLOOR_TOP_MM[room.floor] + 40 } });
 }
 
-export function HabitatExplorer() {
+/**
+ * A floor drawn as a 2D blueprint from the same room rectangles the model uses: walls, room names and overall size.
+ * The tour opens on these. Each plan draws itself in, then pulls back and fades as the next thing arrives.
+ */
+const PLAN_SCALE = 60; // drawing units per meter
+const PLAN_PAD = 80;
+
+function BlueprintPlan({ floor }: { floor: FloorId }) {
+  const rooms = ROOMS.filter((item) => item.floor === floor);
+  const rects = rooms.flatMap((item) => item.rects);
+  const x0 = Math.min(...rects.map((rect) => rect.x0));
+  const x1 = Math.max(...rects.map((rect) => rect.x1));
+  const y0 = Math.min(...rects.map((rect) => rect.y0));
+  const y1 = Math.max(...rects.map((rect) => rect.y1));
+  const u = (meters: number) => meters * PLAN_SCALE;
+  const width = u(x1 - x0);
+  const depth = u(y1 - y0);
+  const meters = (value: number) => `${Number(value.toFixed(1))} m`;
+  return (
+    <motion.svg className="blueprint-plan" viewBox={`${u(x0) - PLAN_PAD} ${u(y0) - PLAN_PAD} ${width + PLAN_PAD * 2} ${depth + PLAN_PAD * 2}`} aria-hidden="true" initial={{ opacity: 0, scale: 1.18 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.7, ease: "easeIn" } }} transition={{ duration: 0.8, ease: "easeOut" }}>
+      <rect className="blueprint-outline" x={u(x0)} y={u(y0)} width={width} height={depth} pathLength={1} />
+      {rooms.flatMap((item) => item.rects.map((rect, index) => <rect key={`${item.id}-${index}`} className="blueprint-room" x={u(rect.x0)} y={u(rect.y0)} width={u(rect.x1 - rect.x0)} height={u(rect.y1 - rect.y0)} pathLength={1} />))}
+      {rooms.map((item) => (
+        <text key={item.id} className="blueprint-name" x={u(item.label.x)} y={u(item.label.y)}>
+          {item.name}
+        </text>
+      ))}
+      <g className="blueprint-dim">
+        <path d={`M${u(x0)} ${u(y1) + 34}H${u(x1)}M${u(x0)} ${u(y1) + 26}v16M${u(x1)} ${u(y1) + 26}v16`} />
+        <text x={u(x0) + width / 2} y={u(y1) + 62}>{meters(x1 - x0)}</text>
+        <path d={`M${u(x0) - 34} ${u(y0)}V${u(y1)}M${u(x0) - 42} ${u(y0)}h16M${u(x0) - 42} ${u(y1)}h16`} />
+        <text x={u(x0) - 50} y={u(y0) + depth / 2} transform={`rotate(-90 ${u(x0) - 50} ${u(y0) + depth / 2})`}>{meters(y1 - y0)}</text>
+      </g>
+    </motion.svg>
+  );
+}
+
+interface HabitatExplorerProps {
+  /** goes up by one each time the visitor asks for the tour from outside this component */
+  tourSignal?: number;
+}
+
+export function HabitatExplorer({ tourSignal = 0 }: HabitatExplorerProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const linked = useRef(false); // the page was opened by a link to a floor or room
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -53,6 +101,11 @@ export function HabitatExplorer() {
   const [loadState, setLoadState] = useState<LoadState>("loading");
   const [chatOpen, setChatOpen] = useState(false);
   const [partId, setPartId] = useState<string | null>(null);
+  // The guided tour (lib/tour.ts): which step is showing, or null when the visitor is exploring freely.
+  const [tour, setTour] = useState<{ index: number; paused: boolean } | null>(null);
+  const [tourProgress, setTourProgress] = useState(0);
+  const tourLive = useRef({ running: false, pitch: 0.6 }); // read by the draw loop
+  const tourElapsed = useRef(0);
 
   const floor: FloorId | null = mode === 1 || mode === 2 ? mode : null;
   const room = ROOMS.find((item) => item.id === roomId) ?? null;
@@ -95,7 +148,7 @@ export function HabitatExplorer() {
     if (!stage) return;
     applyView(stage, mode, room);
     if (mode !== "whole") stage.view.autoRotate = false;
-    if (floor && !room) stage.view.pitch = Math.max(stage.view.pitch, 0.85); // look down into the rooms
+    if (floor && !room && !tourLive.current.running) stage.view.pitch = Math.max(stage.view.pitch, 0.85); // look down into the rooms
   }, [mode, roomId, room, floor, loadState]);
 
   useEffect(() => {
@@ -136,7 +189,12 @@ export function HabitatExplorer() {
         selection.current.hoverId = hovered?.id ?? null;
         canvas.style.cursor = hit && (hovered || current === "whole" || current === "exploded") ? "pointer" : "grab";
       };
-      stage.onFrame = () => {
+      stage.onFrame = (dt) => {
+        // During the tour the camera drifts round the model and eases to each step's tilt, so nothing jumps.
+        if (tourLive.current.running) {
+          if (!stage.view.autoRotate) stage.view.yaw += dt * 0.11;
+          stage.view.pitch += (tourLive.current.pitch - stage.view.pitch) * Math.min(1, dt * 1.8);
+        }
         const { mode: currentMode, roomId: selectedId, hoverId } = selection.current;
         const selected = ROOMS.find((item) => item.id === selectedId) ?? null;
         const hovered = hoverId && hoverId !== selectedId ? (ROOMS.find((item) => item.id === hoverId) ?? null) : null;
@@ -188,6 +246,88 @@ export function HabitatExplorer() {
     };
   }, []);
 
+  const endTour = useCallback(() => {
+    tourLive.current.running = false;
+    setTour(null);
+    setMode("whole");
+    setRoomId(null);
+    if (stageRef.current) stageRef.current.view.autoRotate = true;
+  }, []);
+
+  const startTour = useCallback(() => {
+    if (!stageRef.current) return;
+    tourElapsed.current = 0;
+    tourLive.current = { running: true, pitch: TOUR[0]?.pitch ?? 0.6 };
+    setTourProgress(0);
+    setTour({ index: 0, paused: false });
+    sectionRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, []);
+
+  const skipStep = (by: 1 | -1) => {
+    if (!tour) return;
+    // count from the clock, not from the last drawn step, so two quick presses move two stops
+    const index = Math.max(0, tourPosition(TOUR, tourElapsed.current).index + by);
+    if (index >= TOUR.length) return endTour();
+    tourElapsed.current = stepStart(TOUR, index) + 0.01;
+    setTourProgress(tourPosition(TOUR, tourElapsed.current).progress);
+    setTour({ ...tour, index });
+  };
+
+  // The tour clock.
+  useEffect(() => {
+    if (!tour || tour.paused) return;
+    // Real time, not tick counting: on a slow computer the ticks come late, and the tour must still keep its pace.
+    let last = performance.now();
+    const timer = window.setInterval(() => {
+      const now = performance.now();
+      const passed = Math.min((now - last) / 1000, TOUR_MAX_STEP_S);
+      last = now;
+      if (document.hidden) return;
+      tourElapsed.current += passed;
+      const position = tourPosition(TOUR, tourElapsed.current);
+      setTourProgress(position.progress);
+      if (position.done) endTour();
+      else setTour((current) => (current && current.index !== position.index ? { ...current, index: position.index } : current));
+    }, TOUR_TICK_MS);
+    return () => window.clearInterval(timer);
+  }, [tour, endTour]);
+
+  // Show each step as the tour reaches it.
+  const tourIndex = tour ? tour.index : null;
+  useEffect(() => {
+    if (tourIndex === null) return;
+    const step: TourStep | undefined = TOUR[tourIndex];
+    const stage = stageRef.current;
+    if (!step || !stage) return;
+    tourLive.current.pitch = step.pitch;
+    stage.view.autoRotate = step.kind === "reveal" || step.kind === "outro";
+    if (step.kind === "room" && step.floor && step.roomId) {
+      setMode(step.floor);
+      setRoomId(step.roomId);
+    } else {
+      // while a drawn plan is on screen the model waits underneath on the same floor, seen from above,
+      // so that when the plan pulls back the model is already in the matching position
+      setMode(step.kind === "exploded" ? "exploded" : (step.kind === "floor" || step.kind === "plan") && step.floor ? step.floor : "whole");
+      setRoomId(null);
+    }
+  }, [tourIndex]);
+
+  // Taking hold of the model ends the tour and hands control back.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!tour || !canvas) return;
+    canvas.addEventListener("pointerdown", endTour);
+    return () => canvas.removeEventListener("pointerdown", endTour);
+  }, [tour, endTour]);
+
+  // A Play tour press from outside (the bar above the model) starts it once the model is ready.
+  useEffect(() => {
+    if (tourSignal > 0 && loadState === "ready") startTour();
+  }, [tourSignal, loadState, startTour]);
+
+  const tourStep = tour ? TOUR[tour.index] : undefined;
+  const planFloor = tourStep?.kind === "plan" ? (tourStep.floor ?? null) : null; // a drawn floor plan is showing instead of the model
+
   const resetView = () => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -197,10 +337,10 @@ export function HabitatExplorer() {
 
   return (
     <section ref={sectionRef} className="explorer" aria-label="Interactive habitat model">
-      <div className="explorer-stage">
+      <div className={`explorer-stage${planFloor ? " is-blueprint" : ""}${tour ? " is-touring" : ""}`}>
         <canvas ref={canvasRef} aria-label="3D CAD model of the habitat. Drag to turn it in any direction. Click a floor, then a room." />
         {loadState === "loading" ? <p className="viewer-msg">Loading the CAD model…</p> : null}
-        <ModelHint areaRef={sectionRef} ready={loadState === "ready"} detail={room ? "Pick another room, or drag to turn it" : floor ? "Pick a room to read about it" : "Pick a floor to look inside"} />
+        <ModelHint areaRef={sectionRef} ready={loadState === "ready" && !tour} detail={room ? "Pick another room, or drag to turn it" : floor ? "Pick a room to read about it" : "Pick a floor to look inside"} />
         {loadState === "failed" ? <p className="viewer-msg">The 3D view could not start in this browser. The room list beside it and the floor plans below show the same model.</p> : null}
         <div className="stage-labels">
           {ROOMS.map((item) => (
@@ -237,6 +377,50 @@ export function HabitatExplorer() {
             ) : null,
           )}
         </div>
+        {loadState === "ready" && !tour ? (
+          <button type="button" className="tour-play" onClick={startTour}>
+            <span className="tour-play-icon" aria-hidden="true">
+              <i />
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+                <path d="M8 5.5v13l11-6.5z" />
+              </svg>
+            </span>
+            <span className="tour-play-text">
+              <strong>Play tour</strong>
+              <span>Blueprint to every room · about {TOUR_MINUTES} min</span>
+            </span>
+          </button>
+        ) : null}
+        <AnimatePresence>{planFloor ? <BlueprintPlan key={planFloor} floor={planFloor} /> : null}</AnimatePresence>
+        <AnimatePresence>
+          {tour && tourStep ? (
+            <motion.div className="tour-hud" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
+              <div className="tour-caption" aria-live="polite">
+                <AnimatePresence mode="wait">
+                  <motion.div key={tour.index} initial={{ opacity: 0, y: 12, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -8, filter: "blur(4px)", transition: { duration: 0.2 } }} transition={{ duration: 0.55, ease: "easeOut" }}>
+                    <span className="tour-kicker">{tourStep.kicker}</span>
+                    <strong className="tour-title">{tourStep.title}</strong>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+              <div className="tour-controls segmented" role="group" aria-label="Tour controls">
+                <button type="button" aria-label="Previous stop" onClick={() => skipStep(-1)}>
+                  ‹
+                </button>
+                <button type="button" onClick={() => setTour({ ...tour, paused: !tour.paused })}>
+                  {tour.paused ? "Resume" : "Pause"}
+                </button>
+                <button type="button" aria-label="Next stop" onClick={() => skipStep(1)}>
+                  ›
+                </button>
+                <button type="button" onClick={endTour}>
+                  Exit tour
+                </button>
+              </div>
+              <i className="tour-progress" style={{ scale: `${tourProgress} 1` }} />
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
         <div className="stage-bar">
           <div className="segmented" role="group" aria-label="View">
             {VIEW_BUTTONS.map((button) => (

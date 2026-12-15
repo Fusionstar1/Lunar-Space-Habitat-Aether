@@ -83,6 +83,10 @@ What sits behind the stops:
 
 **"Click the model" hint** (`components/ModelHint.tsx`, rules in `lib/modelHint.ts`): on the Habitat page, a small hint shows over the 3D model about a second after it comes on screen, stays 6 seconds, then fades. It comes back only after 2 minutes with no click, drag, zoom or button press on the model. Change the times in `HINT_TIMING`.
 
+**Seated figure on the home map**: `public/assets/figure.webp`, made by `tools/figure_build.py` from `tools/source/figure-source.png` (a picture the team made with an image generator). The script removes the black background, adds a soft shadow so the hands show over the Moon, and prints the CSS box that lines the empty circle between the hands up with the Habitat button. To swap in a sharper picture, replace the source file, set `CIRCLE` to where the empty circle is, run the script and paste the printed box into `.dm-figure` in `app/globals.css`. Hidden on phones.
+
+**Guided tour of the CAD model** (order and timing in `lib/tour.ts`, played by `components/HabitatExplorer.tsx`): **Play tour** (in the bar above the model and on the model itself) draws a 2D blueprint plan of each floor (from the room rectangles in `content/rooms.ts`), pulls back into the 3D model, lifts the floors apart, then glides through every room and ends outside. Previous, Pause, Next and Exit are on the model; taking hold of the model also ends it. Change how long each kind of stop lasts in `SECONDS`.
+
 **Top bar** (`components/SiteHeader.tsx`, tabs in `content/site.ts`): on the home page it has no background and sits over the map. "Destinations" is the home page. On screens 1100 px and wider, the tabs marked `side: true` (Coming soon, Team) move to a vertical strip at the right edge, under the tabs.
 
 **Shooting stars** (`components/Cosmos.tsx`): thin, fast and rare, at most two at once, one every 3.5 to 10.5 seconds, hair-thin and faint.

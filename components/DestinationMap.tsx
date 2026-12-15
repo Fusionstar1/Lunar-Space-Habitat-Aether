@@ -201,6 +201,9 @@ export function DestinationMap() {
         <div className="dm-ground">
           <Image className="dm-moon" src="/assets/moon-full.webp" alt="" width={1700} height={1700} unoptimized priority />
         </div>
+        {/* the seated figure (tools/figure_build.py): the sun emblem sits over its head and its hands cup the Habitat button */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="dm-figure" src="/assets/figure.webp" alt="" aria-hidden="true" />
         {/* decorative line design, drawn twice a hair apart so it reads as a line gone over by hand;
             plain <img> because it is a small local SVG that needs no resizing */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
